@@ -1,0 +1,379 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Munyu intro</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@400;500&family=M+PLUS+Rounded+1c:wght@400;700;800&display=block">
+<style>
+  html, body { margin: 0; height: 100%; background: #fdf7ea; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script src="common.js"></script>
+<script>
+/* ==================================================================
+   The opening. A dewdrop lands, wakes up as a little jelly, says its
+   name, then shows off what it does - crawl, eat, grow a patch by the
+   water - and jumps into the real game. Nothing of the mountain: that
+   is for the player to find.
+   renderAt(t) draws any moment on its own.
+   ================================================================== */
+(function () {
+  'use strict';
+  var cv = document.getElementById('c');
+  var ctx = cv.getContext('2d');
+  var W = M.W, H = M.H, TAU = M.TAU;
+  var clamp = M.clamp, lerp = M.lerp, inv = M.inv, spring = M.spring;
+
+  /* the cuts sit on the music's eighth notes (84 bpm) */
+  var E = 30 / 84;
+  var CUT = [0, 13 * E, 20 * E, 27 * E];
+  var DUR = 38 * E;
+  var WIPE = 0.42;
+  var SFX = [];
+  function sfx(t, name, arg) { SFX.push({ t: t, name: name, arg: arg }); }
+
+  var HUE = 168;
+
+  function easeInOut(t) { t = clamp(t, 0, 1); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function blinkAt(t, t0) { var u = (t - t0) / 0.16; return u > 0 && u < 1 ? 1 - Math.abs(u * 2 - 1) : 0; }
+
+  /* ---------------- 0. the dewdrop wakes up --------------------- */
+  var GX = 960, GY = M.groundY(GX);
+  var T_DROP = 0.3, T_LAND = 0.92, T_OPEN = 1.95, T_HOP = 2.3, T_TITLE = 2.9;
+  sfx(T_LAND, 'drop'); sfx(T_LAND + 0.05, 'born');
+  sfx(T_OPEN, 'pick'); sfx(T_HOP + 0.4, 'pulse');
+  for (var li = 0; li < 3; li++) sfx(T_TITLE + li * 0.18 + 0.3, 'note', [74, 78, 81][li]);
+  sfx(3.72, 'chime');
+
+  function drawDrop(x, y, s) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s * 1.18);
+    var p = new Path2D();
+    p.moveTo(0, -42);
+    p.bezierCurveTo(10, -24, 26, -6, 26, 12);
+    p.arc(0, 12, 26, 0, Math.PI, false);
+    p.bezierCurveTo(-26, -6, -10, -24, 0, -42);
+    var g = ctx.createLinearGradient(0, -42, 0, 38);
+    g.addColorStop(0, M.hsla(HUE + 10, 76, 88, 1));
+    g.addColorStop(1, M.hsla(HUE - 6, 64, 66, 1));
+    ctx.fillStyle = g;
+    ctx.fill(p);
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = M.hsla(HUE - 16, 48, 42, 0.55);
+    ctx.stroke(p);
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    ctx.beginPath(); ctx.ellipse(-9, 4, 6, 10, -0.3, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+
+  function scene0(t) {
+    M.drawSky(ctx, t, 0);
+    M.drawGround(ctx, t, 0);
+    M.drawMotes(ctx, t, 1);
+
+    if (t < T_LAND) {
+      var u = inv(T_DROP, T_LAND, t);
+      if (t > T_DROP) drawDrop(GX, lerp(-120, GY - 36, u * u), 1.1);
+      return;
+    }
+    var k = t - T_LAND;
+    var grow = lerp(0.28, 1, M.easeOutBack(k / 0.55, 2.2));
+    var sq = spring(k, 1.5, 4.2) * 0.36;
+    var hy = 0;
+    if (t > T_HOP && t < T_HOP + 0.4) hy = -78 * Math.sin(Math.PI * (t - T_HOP) / 0.4);
+    sq += spring(t - T_HOP - 0.4, 2.2, 6) * 0.22;
+    for (var i = 0; i < 3; i++) sq += spring(t - (T_TITLE + i * 0.18 + 0.32), 2.6, 7) * 0.07;
+    var R = 150 * grow, sx = 1 + sq, sy = 1 - sq;
+
+    M.drawBurst(ctx, GX, GY - 20, T_LAND, t, 22, 11, ['#ffffff', M.hsla(HUE, 70, 80, 1), M.hsla(HUE + 12, 80, 90, 1)], 1.1);
+    M.drawPulse(ctx, GX, GY - R * 0.6 + hy, T_HOP + 0.4, t, HUE, 520);
+
+    var eyes = t < T_OPEN ? 'sleep' : (t > 3.55 ? 'happy' : 'open');
+    var blink = 0;
+    if (t >= T_OPEN && t < T_OPEN + 0.15) blink = 1 - (t - T_OPEN) / 0.15;
+    blink = Math.max(blink, blinkAt(t, 2.18));
+    M.drawBlob(ctx, {
+      x: GX, y: GY - R * sy * 0.9 + hy, R: R, sx: sx, sy: sy, t: t, ph: 0.4, hue: HUE,
+      eyes: eyes, blink: blink, look: t > 2.8 ? [0, -0.9] : [0, 0.15],
+      blush: t < T_OPEN ? 0.55 : 1
+    });
+
+    /* the name */
+    M.drawTitle(ctx, 'むにゅ', 960, 300, 220, t, T_TITLE, 0.18);
+    var sa = inv(3.7, 4.0, t);
+    if (sa > 0) {
+      ctx.save();
+      ctx.globalAlpha = sa;
+      ctx.font = '800 44px "M PLUS Rounded 1c", sans-serif';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = M.C.inkSoft;
+      M.fillSpaced(ctx, 'munyu', 960, 376 + (1 - sa) * 12, 24);
+      ctx.restore();
+    }
+    for (i = 0; i < 5; i++) {
+      var tw = t - (3.55 + i * 0.13);
+      if (tw > 0 && tw < 0.9) {
+        var tx = [680, 1244, 742, 1190, 960][i], ty = [196, 180, 372, 360, 120][i];
+        M.drawTwinkle(ctx, tx, ty, 26 * Math.sin(Math.PI * tw / 0.9), 1, tw * 1.5);
+      }
+    }
+  }
+
+  /* ---------------- 1. はう: it crawls --------------------------- */
+  function crawlX(t) { return 360 + 330 * t + 26 * Math.sin(t * TAU * 1.5); }
+  (function () {
+    for (var n = 0; n < 4; n++) sfx(CUT[1] + 0.23 + n * 0.667, 'step');
+  })();
+
+  function scene1(t) {
+    M.drawSky(ctx, t + 20, 0);
+    M.drawGround(ctx, t + 20, 0);
+    var R = 136;
+    /* the trail it leaves */
+    ctx.save();
+    for (var k = 14; k >= 1; k--) {
+      var tt = t - k * 0.085;
+      var px = crawlX(tt);
+      ctx.fillStyle = 'rgba(126,178,86,' + (0.26 * (1 - k / 15)) + ')';
+      ctx.beginPath();
+      ctx.ellipse(px, M.groundY(px) + 8, R * 0.85, 15, 0, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+    var x = crawlX(t);
+    var c = 0.5 + 0.5 * Math.sin(t * TAU * 1.5 - 0.6);
+    var sy = 1 - 0.05 * c;
+    M.drawBlob(ctx, {
+      x: x, y: M.groundY(x) - R * sy * 0.9, R: R, sx: 1 + 0.04 * c, sy: sy,
+      t: t * 1.6, ph: 1.2, hue: HUE, lead: 0.1 + 0.22 * c, dir: -0.08,
+      eyes: 'open', blink: blinkAt(t, 1.35), look: [0.95, 0.1]
+    });
+    M.drawMotes(ctx, t + 20, 0.8);
+    M.drawPill(ctx, 'はう', 960, 164, inv(0.12, 0.42, t), 60);
+  }
+
+  /* ---------------- 2. たべる: it eats --------------------------- */
+  function eatX(t) { return 320 + 350 * t + 24 * Math.sin(t * TAU * 1.6); }
+  var FX = [640, 850, 1060];
+  var TE = FX.map(function (fx, k) {
+    for (var s = 0; s < 3; s += 0.005) {
+      var R = 118 + 18 * k;
+      if (eatX(s) + R * 0.5 >= fx) return s;
+    }
+    return 9;
+  });
+  TE.forEach(function (te) { sfx(CUT[2] + te, 'eat'); });
+
+  function scene2(t) {
+    M.drawSky(ctx, t + 40, 0);
+    M.drawGround(ctx, t + 40, 0);
+    var ate = 0, kick = 0, happy = false, k;
+    for (k = 0; k < FX.length; k++) {
+      if (t >= TE[k]) { ate++; kick += spring(t - TE[k], 2.3, 6); if (t - TE[k] < 0.42) happy = true; }
+    }
+    for (k = 0; k < FX.length; k++) {
+      var fx = FX[k], fy = M.groundY(fx) - 6;
+      var bloom = M.easeOutBack((t - 0.05 - k * 0.12) / 0.35, 2.4);
+      var gone = t >= TE[k] ? 1 - inv(TE[k], TE[k] + 0.07, t) : 1;
+      M.drawFlower(ctx, fx, fy, 30, bloom * gone, t, M.C.flowers[k + 1], M.C.cores[k]);
+    }
+    var R = 118 + 18 * ate + 14 * kick;
+    var x = eatX(t);
+    var c = 0.5 + 0.5 * Math.sin(t * TAU * 1.6 - 0.6);
+    var sy = 1 - 0.05 * c - 0.06 * kick;
+    M.drawBlob(ctx, {
+      x: x, y: M.groundY(x) - R * sy * 0.9, R: R, sx: 1 + 0.04 * c + 0.06 * kick, sy: sy,
+      t: t * 1.6, ph: 2.1, hue: HUE, lead: 0.08 + 0.18 * c, dir: -0.05,
+      eyes: happy ? 'happy' : 'open', look: [0.95, 0.3]
+    });
+    for (k = 0; k < FX.length; k++) {
+      var bx = FX[k], by = M.groundY(bx) - 30;
+      M.drawBurst(ctx, bx, by, TE[k], t, 18, 40 + k, ['#ffffff', M.C.flowers[k + 1], '#ffe07a', '#ffd0e0'], 1);
+      M.drawTwinkle(ctx, bx + 40, by - 90, 30 * Math.sin(Math.PI * inv(TE[k], TE[k] + 0.5, t)), 1, t);
+    }
+    M.drawMotes(ctx, t + 40, 0.8);
+    M.drawPill(ctx, 'たべる', 960, 164, inv(0.12, 0.42, t), 60);
+  }
+
+  /* ---------------- 3. ふえる: a patch by the water -------------- */
+  var POND = { x: 1430, y: 902, rx: 340, ry: 80 };
+  var P0 = { x: 1060, y: 858 };
+  var GEN1 = [{ x: 975, y: 884 }, { x: 1128, y: 826 }];
+  var GEN2 = [{ x: 890, y: 846 }, { x: 1010, y: 930 }, { x: 1196, y: 812 }, { x: 858, y: 916 }];
+  var T_TOSS = 0.52, T_PLANT = 0.84, T_S1 = 1.42, T_S2 = 1.96;
+  sfx(CUT[3] + T_TOSS, 'pick');
+  sfx(CUT[3] + T_PLANT, 'plant');
+  sfx(CUT[3] + T_S1, 'split');
+  sfx(CUT[3] + T_S2, 'split');
+
+  function drawPond(t) {
+    var p = POND;
+    ctx.save();
+    ctx.fillStyle = M.C.sand;
+    ctx.beginPath(); ctx.ellipse(p.x, p.y, p.rx + 34, p.ry + 16, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#e4cf9c';
+    ctx.beginPath(); ctx.ellipse(p.x, p.y + 4, p.rx + 12, p.ry + 6, 0, 0, TAU); ctx.fill();
+    var g = ctx.createRadialGradient(p.x + 40, p.y + 10, 10, p.x, p.y, p.rx);
+    g.addColorStop(0, M.C.deep);
+    g.addColorStop(0.55, M.C.water);
+    g.addColorStop(1, M.C.shallow);
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.ellipse(p.x, p.y, p.rx, p.ry, 0, 0, TAU); ctx.fill();
+    ctx.clip();
+    ctx.strokeStyle = 'rgba(255,255,255,.55)';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    for (var i = 0; i < 4; i++) {
+      var wx = p.x - 200 + i * 130 + Math.sin(t * 1.2 + i) * 16, wy = p.y - 30 + (i % 2) * 34;
+      ctx.beginPath(); ctx.moveTo(wx - 30, wy); ctx.quadraticCurveTo(wx, wy - 8, wx + 30, wy); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,.8)';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(p.x, p.y, p.rx, p.ry, 0, Math.PI * 1.08, Math.PI * 1.62); ctx.stroke();
+    ctx.restore();
+    /* ripple where the blossom went in */
+    var rt = t - T_PLANT;
+    if (rt > 0 && rt < 1.4) {
+      var k = rt / 1.4;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,' + (1 - k) * 0.8 + ')';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.ellipse(P0.x + 70, P0.y + 26, 30 + k * 130, 8 + k * 30, 0, 0, TAU); ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function scene3(t) {
+    M.drawSky(ctx, t + 60, 0);
+    M.drawGround(ctx, t + 60, 0);
+    drawPond(t);
+
+    var bx0 = 560, bx1 = 760;
+    var hopU = inv(0.12, 0.5, t);
+    var bx = lerp(bx0, bx1, M.smooth(hopU));
+    var hy = hopU > 0 && hopU < 1 ? -70 * Math.sin(Math.PI * hopU) : 0;
+    var joy = 0;
+    [T_S1, T_S2].forEach(function (tj) {
+      var u = (t - tj) / 0.36;
+      if (u > 0 && u < 1) joy = Math.max(joy, Math.sin(Math.PI * u));
+    });
+    hy -= 46 * joy;
+    var sq = spring(t - 0.5, 2.2, 6) * 0.2 + spring(t - T_S1 - 0.36, 2.4, 7) * 0.1 + spring(t - T_S2 - 0.36, 2.4, 7) * 0.1;
+    var R = 136, sx = 1 + sq, sy = 1 - sq;
+    var by = M.groundY(bx) - R * sy * 0.9 + hy;
+
+    /* the blossom, carried on its head and then tossed to the bank */
+    var fr = 22, fx, fy, fk = 1;
+    if (t < T_TOSS) { fx = bx + 8; fy = by - R * sy * 0.98 - 14; }
+    else {
+      var u = inv(T_TOSS, T_PLANT, t);
+      var sx0 = bx1 + 8, sy0 = M.groundY(bx1) - R * 0.9 - R * 0.98 - 14;
+      fx = lerp(sx0, P0.x, u);
+      fy = lerp(sy0, P0.y, u) - 190 * Math.sin(Math.PI * u);
+    }
+
+    var k;
+    function flowerAt(p, t0, i) {
+      var b = M.easeOutBack((t - t0) / 0.34, 2.6);
+      M.drawFlower(ctx, p.x, p.y, 21, b, t, M.C.flowers[(i + 2) % 5], M.C.cores[i % 3]);
+    }
+    if (t >= T_PLANT) flowerAt(P0, -1, 0);
+    for (k = 0; k < GEN1.length; k++) flowerAt(GEN1[k], T_S1, k + 1);
+    for (k = 0; k < GEN2.length; k++) flowerAt(GEN2[k], T_S2, k + 3);
+
+    /* growing rings: the blossom is taking root */
+    if (t >= T_PLANT && t < T_S1) M.drawRingProgress(ctx, P0.x, P0.y, 40, inv(T_PLANT + 0.05, T_S1, t));
+    if (t >= T_S1 + 0.1 && t < T_S2) {
+      for (k = 0; k < GEN1.length; k++) M.drawRingProgress(ctx, GEN1[k].x, GEN1[k].y, 36, inv(T_S1 + 0.1, T_S2, t));
+    }
+
+    if (t < T_DIVE) {
+      M.drawBlob(ctx, {
+        x: bx, y: by, R: R, sx: sx, sy: sy, t: t * 1.3, ph: 3.3, hue: HUE,
+        eyes: joy > 0.05 ? 'happy' : 'open', blink: blinkAt(t, 1.05), look: t < T_TOSS ? [0.3, -0.7] : [0.95, 0.35]
+      });
+    }
+    if (t < T_PLANT) M.drawFlower(ctx, fx, fy, fr, fk, t, M.C.flowers[2], M.C.cores[0]);
+
+    M.drawBurst(ctx, P0.x, P0.y, T_S1, t, 20, 71, ['#ffffff', '#fff3b8', '#ffd9e6'], 0.9);
+    for (k = 0; k < GEN1.length; k++) M.drawBurst(ctx, GEN1[k].x, GEN1[k].y, T_S2, t, 14, 80 + k, ['#ffffff', '#fff3b8', '#ffd9e6'], 0.8);
+    M.drawTwinkle(ctx, 1000, 700, 34 * Math.sin(Math.PI * inv(T_S2, T_S2 + 0.6, t)), 1, t);
+    M.drawMotes(ctx, t + 60, 0.8);
+    M.drawPill(ctx, 'ふえる', 960, 164, inv(0.12, 0.42, t) * (1 - inv(T_DIVE - 0.25, T_DIVE, t)), 60);
+    if (t >= T_DIVE) drawDive(t - T_DIVE, bx, by, R, t);
+  }
+
+  /* ---------------- then it jumps right at you ------------------ */
+  var T_DIVE = 7 * E;
+  sfx(CUT[3] + T_DIVE + 0.22, 'whoosh');
+
+  /* gather, leap, and fill the whole screen - then hold there for the
+     cut into the game */
+  function drawDive(d, bx, by, R, t) {
+    var gather = d < 0.22 ? Math.sin(Math.PI * d / 0.22) * 0.18 : 0;
+    var u = clamp((d - 0.22) / 0.6, 0, 1);
+    var e = u * u * (3 - 2 * u);
+    var RR = R * Math.exp(Math.log(1900 / R) * Math.pow(u, 1.6));
+    /* it ends nose to nose with you: the eyes level with the middle of the frame */
+    var cx = lerp(bx, 960, e), cy = lerp(by, 730, e) - 180 * Math.sin(Math.PI * Math.min(u * 1.6, 1)) * (1 - e);
+    M.drawBlob(ctx, {
+      x: cx, y: cy, R: RR, sx: 1 + gather, sy: 1 - gather, t: t * 1.2, ph: 3.3, hue: HUE,
+      eyes: u < 0.55 ? 'happy' : 'open', look: [0, 0], shadow: u < 0.2
+    });
+  }
+
+  var SCENES = [
+    { at: CUT[0], draw: scene0 },
+    { at: CUT[1], draw: scene1, cx: crawlX(0), cy: 660 },
+    { at: CUT[2], draw: scene2, cx: eatX(0), cy: 680 },
+    { at: CUT[3], draw: scene3, cx: 560, cy: 660 }
+  ];
+  for (var si = 1; si < SCENES.length; si++) sfx(SCENES[si].at, 'bubble');
+
+  function renderAt(T) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    var k = 0;
+    while (k + 1 < SCENES.length && T >= SCENES[k + 1].at) k++;
+    var sc = SCENES[k];
+    var w = k > 0 ? (T - sc.at) / WIPE : 1;
+    if (w < 1) {
+      var prev = SCENES[k - 1];
+      prev.draw(T - prev.at);
+      var r = easeInOut(w) * 2300;
+      ctx.save();
+      ctx.beginPath(); ctx.arc(sc.cx, sc.cy, Math.max(r, 0.1), 0, TAU); ctx.clip();
+      sc.draw(T - sc.at);
+      ctx.restore();
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,' + (0.9 * (1 - w)) + ')';
+      ctx.lineWidth = 6 + 26 * (1 - w);
+      ctx.beginPath(); ctx.arc(sc.cx, sc.cy, r, 0, TAU); ctx.stroke();
+      ctx.restore();
+    } else {
+      sc.draw(T - sc.at);
+    }
+    /* the very first moments come up out of the paper */
+    var fin = 1 - inv(0, 0.35, T);
+    if (fin > 0) { ctx.fillStyle = 'rgba(253,247,234,' + fin + ')'; ctx.fillRect(0, 0, W, H); }
+  }
+
+  window.DUR = DUR;
+  window.SFX = SFX;
+  window.renderAt = renderAt;
+  window.ready = Promise.all([
+    document.fonts.load('500 200px "Kiwi Maru"', 'むにゅ'),
+    document.fonts.load('800 60px "M PLUS Rounded 1c"', 'munyuはうたべるふえる')
+  ]).then(function () { return document.fonts.ready; }).then(function () { renderAt(0); return true; });
+  if (!/capture/.test(location.hash)) {
+    /* opened by hand: just play it */
+    var t0 = null;
+    (function loop(ts) {
+      if (t0 === null) t0 = ts;
+      renderAt(((ts - t0) / 1000) % DUR);
+      requestAnimationFrame(loop);
+    })(performance.now());
+  }
+})();
+</script>

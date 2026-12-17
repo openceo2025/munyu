@@ -1,0 +1,252 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Munyu soundtrack</title>
+<script>
+/* ==================================================================
+   The soundtrack, rendered offline. The instruments, the score and
+   every sound effect are the game's own (section 2 of munyu.html),
+   played through an OfflineAudioContext on a seeded random source, so
+   the same film always gets the same music.
+
+   renderMusic(spec) -> base64 WAV
+     spec.dur      seconds
+     spec.events   [{ t, name, arg }]   sound effects on the timeline
+     spec.alt      [[t, 0..1], ...]     how high up the mountain we are
+     spec.density  [[t, 0..1], ...]     how busy the melody is
+   ================================================================== */
+(function () {
+  'use strict';
+
+  function mulberry(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+  function curve(pts, t) {
+    if (!pts || !pts.length) return 0;
+    if (t <= pts[0][0]) return pts[0][1];
+    for (var i = 1; i < pts.length; i++) {
+      if (t <= pts[i][0]) {
+        var a = pts[i - 1], b = pts[i];
+        return a[1] + (b[1] - a[1]) * (t - a[0]) / Math.max(1e-6, b[0] - a[0]);
+      }
+    }
+    return pts[pts.length - 1][1];
+  }
+
+  var CHORDS = [
+    [50, 57, 61, 64, 69],
+    [47, 54, 57, 62, 66],
+    [43, 55, 59, 62, 67],
+    [45, 57, 61, 64, 71]
+  ];
+  var PENTA = [62, 64, 66, 69, 71, 74, 76, 78, 81];
+  var MOUNT = [62, 65, 67, 69, 72, 74, 77, 79];
+
+  window.renderMusic = async function (spec) {
+    var SR = 48000;
+    var dur = spec.dur;
+    var c = new OfflineAudioContext(2, Math.ceil(SR * (dur + 0.05)), SR);
+    var rnd = mulberry(spec.seed || 7);
+    var AU = {};
+
+    AU.master = c.createGain(); AU.master.gain.value = 0.9;
+    AU.master.connect(c.destination);
+    AU.tone = c.createBiquadFilter();
+    AU.tone.type = 'lowpass'; AU.tone.frequency.value = 2600; AU.tone.Q.value = 0.4;
+    AU.tone.connect(AU.master);
+    AU.mus = c.createGain(); AU.mus.gain.value = 0.30; AU.mus.connect(AU.tone);
+    AU.fx = c.createGain(); AU.fx.gain.value = 0.55; AU.fx.connect(AU.master);
+
+    /* the game's room: one feedback delay - spread a little wider here */
+    AU.echo = c.createDelay(1.2); AU.echo.delayTime.value = 0.34;
+    AU.echoFb = c.createGain(); AU.echoFb.gain.value = 0.34;
+    AU.echoLp = c.createBiquadFilter(); AU.echoLp.type = 'lowpass'; AU.echoLp.frequency.value = 1800;
+    AU.echoOut = c.createGain(); AU.echoOut.gain.value = 0.26;
+    AU.echo.connect(AU.echoLp); AU.echoLp.connect(AU.echoFb);
+    AU.echoFb.connect(AU.echo);
+    var echoL = c.createStereoPanner(); echoL.pan.value = -0.55;
+    var echo2 = c.createDelay(0.1); echo2.delayTime.value = 0.017;
+    var echoR = c.createStereoPanner(); echoR.pan.value = 0.55;
+    AU.echoLp.connect(AU.echoOut);
+    AU.echoOut.connect(echoL); echoL.connect(AU.master);
+    AU.echoOut.connect(echo2); echo2.connect(echoR); echoR.connect(AU.master);
+
+    var len = Math.floor(SR * 1.2);
+    AU.noise = c.createBuffer(1, len, SR);
+    var nd = AU.noise.getChannelData(0);
+    for (var i = 0; i < len; i++) nd[i] = rnd() * 2 - 1;
+
+    function out(g, send, pan) {
+      var dest = send === 'fx' ? AU.fx : AU.mus;
+      if (pan) {
+        var p = c.createStereoPanner(); p.pan.value = pan;
+        g.connect(p); p.connect(dest);
+      } else g.connect(dest);
+      if (send !== 'dry') g.connect(AU.echo);
+    }
+    function voice(freq, t, d, type, gain, attack, send, pan) {
+      if (t < 0) return;
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(gain, t + (attack || 0.012));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g);
+      out(g, send, pan);
+      o.start(t); o.stop(t + d + 0.06);
+    }
+    function glide(f0, f1, t, d, type, gain) {
+      if (t < 0) return;
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(f0, t);
+      o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + d);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(gain, t + 0.014);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(AU.fx); g.connect(AU.echo);
+      o.start(t); o.stop(t + d + 0.05);
+    }
+    function puff(t, d, freq, q, gain) {
+      if (t < 0) return;
+      var s = c.createBufferSource(); s.buffer = AU.noise;
+      s.playbackRate.value = 0.6 + rnd() * 0.5;
+      var f = c.createBiquadFilter(); f.type = 'bandpass';
+      f.frequency.setValueAtTime(freq, t);
+      f.frequency.exponentialRampToValueAtTime(Math.max(90, freq * 0.42), t + d);
+      f.Q.value = q || 3;
+      var g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(gain, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      s.connect(f); f.connect(g); g.connect(AU.fx);
+      s.start(t); s.stop(t + d + 0.05);
+    }
+
+    /* --- the score: the game's staff-roll arrangement, which carries
+       a film better than the sparse field music; the climb still
+       thins it out and tints it cold, exactly as it does in play --- */
+    function schedule(i, t) {
+      var alt = curve(spec.alt, t), dens = curve(spec.density, t);
+      var bar = (i >> 4) & 3, ch = CHORDS[bar];
+      if (i % 16 === 0) {
+        for (var k = 0; k < 3; k++) voice(mtof(ch[k]), t, 3.4, 'triangle', 0.055 * (1 - alt * 0.25), 0.9, null, (k - 1) * 0.25);
+      }
+      if (i % 4 === 0 && rnd() > alt * 0.6) voice(mtof(ch[0] - 12), t, 0.9, 'sine', 0.07 * (1 - alt * 0.4), 0.03);
+      var scale = alt > 0.45 ? MOUNT : PENTA;
+      var chance = 0.62 * dens;
+      if (rnd() < chance) {
+        var n = scale[(rnd() * scale.length) | 0];
+        var pan = (rnd() - 0.5) * 0.7;
+        voice(mtof(n), t, 1.5, 'sine', 0.085, 0.02, null, pan);
+        if (rnd() < 0.3) voice(mtof(n + 12), t + 0.06, 1.1, 'sine', 0.025, 0.02, null, -pan);
+      }
+      if (i % 8 === 6 && dens > 0.8) voice(mtof(ch[3]), t, 1.2, 'triangle', 0.05, 0.03, null, 0.3);
+    }
+    var bpm = spec.bpm || 84, step = 0, tt = spec.start || 0;
+    while (tt < dur - 0.4) {
+      schedule(step, tt);
+      tt += (60 / bpm) / 2;
+      step = (step + 1) & 63;
+    }
+    for (var tf = 0; tf < dur; tf += 0.1) {
+      AU.tone.frequency.linearRampToValueAtTime(2600 - 1500 * curve(spec.alt, tf), tf);
+    }
+
+    /* --- the effects --- */
+    function sfx(name, t, arg) {
+      t += 0.005;
+      switch (name) {
+        case 'step':  puff(t, 0.11, 460 + rnd() * 160, 2.2, 0.05); break;
+        case 'pulse': glide(660, 330, t, 0.26, 'sine', 0.13); break;
+        case 'pulseBig': glide(700, 300, t, 0.42, 'sine', 0.15); voice(mtof(62), t, 0.8, 'sine', 0.06, 0.01, 'fx'); break;
+        case 'pick':  voice(mtof(83), t, 0.16, 'triangle', 0.10, 0.005, 'fx'); break;
+        case 'drop':  voice(mtof(69), t, 0.22, 'sine', 0.10, 0.006, 'fx'); puff(t, 0.09, 300, 1.6, 0.05); break;
+        case 'eat':
+          glide(520, 900, t, 0.14, 'sine', 0.16);
+          puff(t, 0.10, 900, 2.5, 0.07);
+          voice(mtof(88), t + 0.10, 0.30, 'sine', 0.09, 0.006, 'fx');
+          break;
+        case 'plant':
+          voice(mtof(74), t, 0.5, 'sine', 0.10, 0.008, 'fx');
+          voice(mtof(81), t + 0.09, 0.6, 'sine', 0.08, 0.008, 'fx');
+          break;
+        case 'split':
+          [74, 78, 81, 86].forEach(function (n, k) { voice(mtof(n), t + k * 0.075, 0.55, 'sine', 0.085, 0.006, 'fx'); });
+          break;
+        case 'die':
+          glide(420, 120, t, 1.1, 'sine', 0.11);
+          voice(mtof(50), t, 1.4, 'triangle', 0.05, 0.2, 'fx');
+          break;
+        case 'born':
+          glide(200, 620, t, 0.5, 'sine', 0.10);
+          voice(mtof(76), t + 0.24, 0.7, 'sine', 0.08, 0.01, 'fx');
+          break;
+        case 'wake':
+          [55, 62, 67, 71, 74].forEach(function (n, k) { voice(mtof(n), t + k * 0.16, 2.6, 'triangle', 0.075, 0.5, 'fx'); });
+          break;
+        case 'clear':
+          [62, 66, 69, 74, 78, 81].forEach(function (n, k) { voice(mtof(n), t + k * 0.19, 3.4, 'sine', 0.10, 0.05, 'fx'); });
+          voice(mtof(38), t, 4.5, 'triangle', 0.07, 0.6, 'fx');
+          break;
+        /* a few more for the animated parts, built from the same voices */
+        case 'note':
+          voice(mtof(arg), t, 0.9, 'sine', 0.11, 0.005, 'fx');
+          voice(mtof(arg + 12), t, 0.5, 'triangle', 0.025, 0.005, 'fx');
+          break;
+        case 'chime':
+          [86, 90, 93, 98].forEach(function (n, k) { voice(mtof(n), t + k * 0.06, 0.7, 'sine', 0.05, 0.004, 'fx'); });
+          break;
+        case 'twinkle':
+          voice(mtof(93), t, 0.6, 'sine', 0.045, 0.004, 'fx');
+          voice(mtof(98), t + 0.09, 0.8, 'sine', 0.035, 0.004, 'fx');
+          break;
+        case 'bubble':
+          glide(320, 760, t, 0.12, 'sine', 0.09);
+          puff(t, 0.07, 1400, 3, 0.03);
+          break;
+        case 'whoosh':
+          glide(180, 980, t, 0.55, 'sine', 0.09);
+          puff(t, 0.6, 2400, 1.2, 0.07);
+          break;
+      }
+    }
+    (spec.events || []).forEach(function (e) { if (e.t < dur) sfx(e.name, e.t, e.arg); });
+
+    /* in and out */
+    var fi = spec.fadeIn || 0.25, fo = spec.fadeOut || 1.4;
+    AU.master.gain.setValueAtTime(0.0001, 0);
+    AU.master.gain.exponentialRampToValueAtTime(0.9, fi);
+    AU.master.gain.setValueAtTime(0.9, Math.max(fi, dur - fo));
+    AU.master.gain.linearRampToValueAtTime(0.0001, dur);
+
+    var buf = await c.startRendering();
+    var L = buf.getChannelData(0), R = buf.getChannelData(1);
+    var n = Math.floor(dur * SR), peak = 0;
+    for (i = 0; i < n; i++) peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i]));
+    var gain = peak > 0 ? 0.89 / peak : 1;
+
+    /* 16-bit stereo WAV */
+    var bytes = new ArrayBuffer(44 + n * 4), v = new DataView(bytes);
+    function str(o, s) { for (var k = 0; k < s.length; k++) v.setUint8(o + k, s.charCodeAt(k)); }
+    str(0, 'RIFF'); v.setUint32(4, 36 + n * 4, true); str(8, 'WAVE');
+    str(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 2, true);
+    v.setUint32(24, SR, true); v.setUint32(28, SR * 4, true); v.setUint16(32, 4, true); v.setUint16(34, 16, true);
+    str(36, 'data'); v.setUint32(40, n * 4, true);
+    for (i = 0; i < n; i++) {
+      var l = Math.max(-1, Math.min(1, L[i] * gain)), r = Math.max(-1, Math.min(1, R[i] * gain));
+      v.setInt16(44 + i * 4, l * 32767, true);
+      v.setInt16(46 + i * 4, r * 32767, true);
+    }
+    var u8 = new Uint8Array(bytes), bin = '';
+    for (i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+    return { wav: btoa(bin), peak: peak, gain: gain };
+  };
+})();
+</script>

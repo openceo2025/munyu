@@ -1,0 +1,3849 @@
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@400;500&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap">
+<title>Munyu</title>
+<style>
+/* ============================================================
+   Munyu - a wordless world of jelly creatures.
+   One committed look: a warm picture-book afternoon, and one
+   cold mountain at the top of the map.
+   ============================================================ */
+
+:root{
+  --cream:      #fdf7ea;
+  --ink:        #4a5d3f;
+  --ink-2:      rgba(74,93,63,.62);
+  --ink-3:      rgba(74,93,63,.34);
+  --edge:       rgba(120,145,95,.22);
+  --soft:       0 5px 18px rgba(112,140,86,.16);
+
+  --font-book:  "Kiwi Maru", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --font-round: "M PLUS Rounded 1c", ui-rounded, "Hiragino Maru Gothic ProN",
+                "Segoe UI", system-ui, sans-serif;
+}
+
+html,body{ height:100%; }
+body{
+  margin:0;
+  background:#cfe3a8;
+  color:var(--ink);
+  font-family:var(--font-round);
+  overflow:hidden;
+  overscroll-behavior:none;
+  -webkit-font-smoothing:antialiased;
+}
+
+.stage{ position:fixed; inset:0; touch-action:none; cursor:none; }
+#c{ display:block; width:100%; height:100%; }
+
+/* ---------- where you are ----------------------------------------- */
+.place{
+  position:absolute; left:24px; top:22px;
+  display:flex; align-items:center; gap:9px;
+  padding:8px 16px 8px 12px;
+  background:rgba(255,253,246,.78);
+  border-radius:999px;
+  box-shadow:var(--soft);
+  pointer-events:none; user-select:none;
+}
+.place i{
+  width:11px; height:11px; border-radius:50%;
+  background:#8ec55e;
+  box-shadow:0 0 0 3px rgba(255,255,255,.7);
+  transition:background .5s ease;
+}
+.place span{ font-family:var(--font-book); font-size:15px; color:var(--ink); line-height:1; }
+
+/* ---------- sound ------------------------------------------------- */
+.snd{
+  position:absolute; right:22px; top:22px;
+  width:40px; height:40px; padding:0;
+  display:grid; place-items:center;
+  border:0; border-radius:999px;
+  background:rgba(255,253,246,.78);
+  box-shadow:var(--soft);
+  color:var(--ink-2);
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.snd:hover{ color:var(--ink); }
+.snd:focus-visible{ outline:2px solid #6ec2b0; outline-offset:3px; }
+.snd .off{ display:none; }
+.snd.muted .on{ display:none; }
+.snd.muted .off{ display:block; }
+
+/* ---------- when it is over ---------------------------------------- */
+.over{
+  position:absolute; left:50%; bottom:24px;
+  transform:translateX(-50%);
+  display:none;
+  flex-direction:column; align-items:center; gap:12px;
+  padding:20px 30px 18px;
+  max-width:min(88vw, 420px);
+  background:rgba(255,253,246,.86);
+  border-radius:22px;
+  box-shadow:0 8px 30px rgba(90,116,74,.22);
+  text-align:center;
+  z-index:12;
+}
+.over.show{ display:flex; }
+.over .msg{
+  font-family:var(--font-book);
+  font-size:21px; color:#5b6a4c; letter-spacing:.06em;
+  white-space:nowrap;
+}
+.over .hint2{
+  font-size:11.5px; color:var(--ink-3); letter-spacing:.06em;
+  line-height:1.6;
+}
+.over .restart{ white-space:nowrap; }
+.over .restart{
+  font-family:var(--font-round); font-weight:700; font-size:14px;
+  color:#1f3a2c;
+  background:#a9e0b8;
+  border:0; border-radius:999px;
+  padding:11px 28px;
+  cursor:pointer;
+}
+.over .restart:hover{ background:#bfead0; }
+.over .restart:focus-visible{ outline:2px solid #4f9d78; outline-offset:3px; }
+
+/* ---------- the staff roll ---------------------------------------- */
+.credits{
+  position:fixed; inset:0;
+  display:none;
+  justify-content:center;
+  align-items:flex-start;
+  overflow:hidden;
+  z-index:20;
+  color:#eef6ee;
+  pointer-events:none;
+  background:linear-gradient(rgba(6,14,22,.14), rgba(6,14,22,.32));
+}
+.credits.show{ display:flex; }
+.credits .roll{
+  width:min(560px, calc(100vw - 48px));
+  text-align:center;
+  will-change:transform;
+  transform:translate3d(0,100vh,0);
+}
+
+.credits .title{
+  font-family:var(--font-book);
+  font-size:52px; letter-spacing:.14em;
+  margin:0 0 6px;
+  text-shadow:0 2px 16px rgba(8,24,18,.85), 0 0 30px rgba(140,235,215,.4);
+}
+.credits .sub{
+  font-family:var(--font-round);
+  font-size:11px; letter-spacing:.44em; text-transform:uppercase;
+  color:rgba(226,244,234,.86);
+  text-shadow:0 1px 8px rgba(8,24,18,.9);
+  margin-bottom:74px;
+}
+.credits .row{
+  display:flex; flex-direction:column; gap:5px;
+  margin:0 0 30px;
+}
+.credits .role{
+  font-size:10.5px; letter-spacing:.34em; text-transform:uppercase;
+  color:rgba(226,244,234,.86);
+  text-shadow:0 1px 8px rgba(8,24,18,.9);
+}
+.credits .name{
+  font-family:var(--font-book);
+  font-size:20px; letter-spacing:.05em; line-height:1.5;
+  color:#ffffff;
+  text-shadow:0 2px 12px rgba(8,24,18,.9), 0 0 4px rgba(8,24,18,.6);
+}
+.credits .rule{
+  width:44px; height:1px; margin:34px auto 46px;
+  background:rgba(180,225,205,.30);
+}
+.endcard{
+  position:absolute; left:50%; top:40%;
+  transform:translate(-50%,-50%);
+  width:min(560px, calc(100vw - 48px));
+  display:flex; flex-direction:column;
+  align-items:center; gap:20px;
+  text-align:center;
+  opacity:0; pointer-events:none;
+  transition:opacity 1.4s ease;
+}
+.endcard.show{ opacity:1; pointer-events:auto; }
+.credits.closing{ opacity:0; transition:opacity .85s ease; }
+.credits .clear{
+  font-family:var(--font-book);
+  font-size:34px; letter-spacing:.2em;
+  color:#d8fff0;
+  text-shadow:0 2px 16px rgba(8,24,18,.9), 0 0 30px rgba(120,230,200,.45);
+}
+.credits .again{
+  pointer-events:auto;
+  margin-top:10px;
+  font-family:var(--font-round); font-weight:700; font-size:14px;
+  color:#123028;
+  background:#a9ecd6;
+  border:0; border-radius:999px;
+  padding:12px 30px;
+  cursor:pointer;
+  box-shadow:0 6px 24px rgba(120,230,200,.28);
+}
+.credits .again:hover{ background:#c2f3e4; }
+.credits .again:focus-visible{ outline:2px solid #fff; outline-offset:3px; }
+
+@media (max-width:560px){
+  .credits .title{ font-size:38px; }
+  .credits .name{ font-size:17px; }
+  .credits .clear{ font-size:26px; }
+}
+</style>
+
+<div class="stage" id="stage">
+  <canvas id="c"></canvas>
+
+  <div class="place" id="place"><i id="placeDot"></i><span id="placeTxt">そうげん</span></div>
+
+  <button class="snd" id="snd" type="button" aria-label="おと">
+    <svg class="on" width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 7.6h2.6L10.4 4v12L6.6 12.4H4z" fill="currentColor" stroke="none"/>
+      <path d="M13.2 7.4a3.6 3.6 0 0 1 0 5.2"/><path d="M15.6 5.2a6.8 6.8 0 0 1 0 9.6"/>
+    </svg>
+    <svg class="off" width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+      <path d="M4 7.6h2.6L10.4 4v12L6.6 12.4H4z" fill="currentColor" stroke="none"/>
+      <path d="M13.4 8.2l3.8 3.6M17.2 8.2l-3.8 3.6"/>
+    </svg>
+  </button>
+
+  <div class="over" id="over">
+    <div class="msg">ちからつきた</div>
+    <button class="restart" id="restart" type="button">はじめから</button>
+    <div class="hint2">ドラッグで せかいを みわたせる</div>
+  </div>
+
+</div>
+
+<div class="credits" id="credits">
+  <div class="roll" id="roll">
+    <div class="title">むにゅ</div>
+    <div class="sub">munyu</div>
+
+    <div class="row"><div class="role">原案・企画</div><div class="name">openceo</div></div>
+    <div class="row"><div class="role">ゲームデザイン</div><div class="name">openceo</div></div>
+    <div class="row"><div class="role">ディレクション</div><div class="name">openceo</div></div>
+
+    <div class="rule"></div>
+
+    <div class="row"><div class="role">リードプログラマー</div><div class="name">Claude Code Opus 5</div></div>
+    <div class="row"><div class="role">キャラクターデザイン</div><div class="name">Claude Code Opus 5</div></div>
+    <div class="row"><div class="role">背景・美術</div><div class="name">Claude Code Opus 5</div></div>
+    <div class="row"><div class="role">アニメーション</div><div class="name">Claude Code Opus 5</div></div>
+    <div class="row"><div class="role">エフェクト</div><div class="name">Claude Code Opus 5</div></div>
+    <div class="row"><div class="role">音楽・サウンドデザイン</div><div class="name">Claude Code Opus 5</div></div>
+    <div class="row"><div class="role">UI デザイン</div><div class="name">Claude Code Opus 5</div></div>
+    <div class="row"><div class="role">物理シミュレーション</div><div class="name">Claude Code Opus 5</div></div>
+    <div class="row"><div class="role">地形生成</div><div class="name">Claude Code Opus 5</div></div>
+
+    <div class="rule"></div>
+
+    <div class="row"><div class="role">QA・デバッグ</div><div class="name">openceo<br>Claude Code Opus 5</div></div>
+    <div class="row"><div class="role">プロデューサー</div><div class="name">openceo</div></div>
+
+    <div class="rule"></div>
+
+    <div class="row">
+      <div class="role">スペシャルサンクス</div>
+      <div class="name">この星のすべての水辺<br>単細胞のみなさん<br>そして あなた</div>
+    </div>
+    <div class="rule"></div>
+
+  </div>
+
+  <div class="endcard" id="endcard">
+    <div class="clear">GAME CLEAR</div>
+    <button class="again" id="again" type="button">もういちど あそぶ</button>
+  </div>
+</div>
+
+<script>
+(function () {
+'use strict';
+
+/* ==================================================================
+   0. helpers
+   ================================================================== */
+var TAU = Math.PI * 2;
+function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function rnd(a, b) { return a + Math.random() * (b - a); }
+function angDiff(a, b) { var d = (a - b) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; }
+function angLerp(a, b, t) { return a + angDiff(b, a) * t; }
+function hsla(h, s, l, a) { return 'hsla(' + h + ',' + s + '%,' + l + '%,' + a + ')'; }
+
+/* a small deterministic generator, so a patch of ground looks the
+   same every time it is baked */
+function mulberry(seed) {
+  var a = seed >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    var t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hash2(i, j) {
+  var n = Math.imul(i, 374761393) + Math.imul(j, 668265263);
+  n = Math.imul(n ^ (n >>> 13), 1274126177);
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+}
+
+/* ==================================================================
+   1. the world's colours
+   ================================================================== */
+var C = {
+  offworld:  '#c3daa0',
+  grass:     '#a6d275',
+  grassLit:  '#d5eaa4',
+  grassDim:  '#82ba64',
+  grassSun:  '#e2ecab',
+  tuft:      'rgba(101,168,72,.42)',
+  sand:      '#f2e0b4',
+  sandDim:   '#e0c98e',
+  sandWet:   '#d9bc86',
+  speck:     'rgba(190,158,102,.34)',
+  pebble:    'rgba(151,146,124,.42)',
+  shallow:   '#a6e4dd',
+  water:     '#6fcbd6',
+  deep:      '#4b9fbe',
+  foam:      'rgba(255,255,255,.85)',
+  ripple:    'rgba(255,255,255,.60)',
+  sparkle:   'rgba(255,255,255,.95)',
+  shadow:    'rgba(86,116,64,.20)',
+  shadowWet: 'rgba(52,110,120,.20)',
+  trailGrass:'rgba(126,178,86,.30)',
+  trailSand: 'rgba(203,172,116,.34)',
+  trailSnow: 'rgba(150,180,205,.30)',
+  sun:       'rgba(255,247,214,.20)',
+  vignette:  'rgba(120,132,86,.16)',
+  cursor:    'rgba(255,255,255,.92)',
+  cursorInk: 'rgba(74,93,63,.55)',
+  /* the mountain */
+  foot:      '#b4c489',
+  scree:     '#a09679',
+  rock:      '#83837e',
+  rockHi:    '#a5a8a6',
+  snow:      '#e8f1f6',
+  snowHi:    '#ffffff',
+  snowShade: 'rgba(150,178,200,.38)',
+  grit:      'rgba(94,92,86,.34)',
+  flowers:   ['#ffffff', '#ffe6f0', '#fff3b8', '#ffd9e6', '#fdfdfd', '#e9f1ff'],
+  cores:     ['#ffcb54', '#ffb648', '#ffdd7c']
+};
+
+/* ==================================================================
+   2. sound - everything here is synthesised, nothing is loaded
+   ================================================================== */
+var AU = {
+  ctx: null, ready: false, muted: false,
+  bpmBase: 76, step: 0, next: 0, timer: null,
+  alt: 0,           /* 0 meadow .. 1 summit  */
+  mode: 'field'     /* field | credits       */
+};
+
+function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+AU.init = function () {
+  if (AU.ctx) { if (AU.ctx.state === 'suspended') AU.ctx.resume(); return; }
+  var Ctor = window.AudioContext || window.webkitAudioContext;
+  if (!Ctor) return;
+  try { AU.ctx = new Ctor(); } catch (e) { return; }
+  var c = AU.ctx;
+
+  AU.master = c.createGain(); AU.master.gain.value = AU.muted ? 0 : 0.9;
+  AU.master.connect(c.destination);
+
+  AU.tone = c.createBiquadFilter();
+  AU.tone.type = 'lowpass'; AU.tone.frequency.value = 2600; AU.tone.Q.value = 0.4;
+  AU.tone.connect(AU.master);
+
+  AU.mus = c.createGain(); AU.mus.gain.value = 0.26; AU.mus.connect(AU.tone);
+  AU.fx = c.createGain(); AU.fx.gain.value = 0.55; AU.fx.connect(AU.master);
+
+  /* a cheap room: one feedback delay, gently filtered */
+  AU.echo = c.createDelay(1.2); AU.echo.delayTime.value = 0.34;
+  AU.echoFb = c.createGain(); AU.echoFb.gain.value = 0.34;
+  AU.echoLp = c.createBiquadFilter(); AU.echoLp.type = 'lowpass'; AU.echoLp.frequency.value = 1800;
+  AU.echoOut = c.createGain(); AU.echoOut.gain.value = 0.26;
+  AU.echo.connect(AU.echoLp); AU.echoLp.connect(AU.echoFb);
+  AU.echoFb.connect(AU.echo); AU.echoLp.connect(AU.echoOut); AU.echoOut.connect(AU.master);
+
+  /* white noise, reused by every splash and squelch */
+  var len = Math.floor(c.sampleRate * 1.2);
+  AU.noise = c.createBuffer(1, len, c.sampleRate);
+  var d = AU.noise.getChannelData(0);
+  for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+
+  AU.ready = true;
+  AU.next = c.currentTime + 0.12;
+  AU.timer = setInterval(AU.tick, 26);
+};
+
+AU.setMuted = function (m) {
+  AU.muted = m;
+  if (AU.master) AU.master.gain.setTargetAtTime(m ? 0 : 0.9, AU.ctx.currentTime, 0.05);
+};
+
+/* --- voices ------------------------------------------------------- */
+function voice(freq, t, dur, type, gain, attack, send) {
+  if (!AU.ready) return;
+  var c = AU.ctx;
+  var o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(gain, t + (attack || 0.012));
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g);
+  g.connect(send === 'fx' ? AU.fx : AU.mus);
+  if (send !== 'dry') g.connect(AU.echo);
+  o.start(t); o.stop(t + dur + 0.06);
+  return o;
+}
+
+function glide(f0, f1, t, dur, type, gain) {
+  if (!AU.ready) return;
+  var c = AU.ctx;
+  var o = c.createOscillator(), g = c.createGain();
+  o.type = type || 'sine';
+  o.frequency.setValueAtTime(f0, t);
+  o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(gain, t + 0.014);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(AU.fx); g.connect(AU.echo);
+  o.start(t); o.stop(t + dur + 0.05);
+}
+
+function puff(t, dur, freq, q, gain) {
+  if (!AU.ready) return;
+  var c = AU.ctx;
+  var s = c.createBufferSource(); s.buffer = AU.noise;
+  s.playbackRate.value = 0.6 + Math.random() * 0.5;
+  var f = c.createBiquadFilter(); f.type = 'bandpass';
+  f.frequency.setValueAtTime(freq, t);
+  f.frequency.exponentialRampToValueAtTime(Math.max(90, freq * 0.42), t + dur);
+  f.Q.value = q || 3;
+  var g = c.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(gain, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f); f.connect(g); g.connect(AU.fx);
+  s.start(t); s.stop(t + dur + 0.05);
+}
+
+/* --- the score ---------------------------------------------------- */
+/* D major, four bars. Warm, and it never resolves too hard. */
+var CHORDS = [
+  [50, 57, 61, 64, 69],   /* D  add9 */
+  [47, 54, 57, 62, 66],   /* Bm7     */
+  [43, 55, 59, 62, 67],   /* Gmaj7   */
+  [45, 57, 61, 64, 71]    /* A  sus  */
+];
+var PENTA = [62, 64, 66, 69, 71, 74, 76, 78, 81];
+var MOUNT = [62, 65, 67, 69, 72, 74, 77, 79];   /* colder, minor tinted */
+
+AU.bpm = function () {
+  if (AU.mode === 'credits') return 84;
+  return 76 - 20 * AU.alt;
+};
+
+AU.schedule = function (i, t) {
+  var bar = (i >> 4) & 3;
+  var ch = CHORDS[bar];
+  var credits = AU.mode === 'credits';
+  var alt = AU.alt;
+
+  /* pad, once per bar */
+  if (i % 16 === 0) {
+    for (var k = 0; k < 3; k++) {
+      voice(mtof(ch[k] + (k === 0 ? 0 : 0)), t, 3.4, 'triangle',
+        0.055 * (1 - alt * 0.25), 0.9);
+    }
+    if (!credits) voice(mtof(ch[0] - 12), t, 3.0, 'sine', 0.05, 0.5);
+  }
+
+  /* bass, thinning out as you climb */
+  if (!credits && i % 8 === 4 && Math.random() > alt * 0.85) {
+    voice(mtof(ch[0]), t, 0.8, 'sine', 0.055, 0.03);
+  }
+  if (credits && i % 4 === 0) {
+    voice(mtof(ch[0] - 12), t, 0.9, 'sine', 0.07, 0.03);
+  }
+
+  /* melody: a music box picking notes out of the scale */
+  var scale = alt > 0.45 ? MOUNT : PENTA;
+  var chance = credits ? 0.62 : (0.34 - alt * 0.17);
+  if ((i % 2 === 0 || credits) && Math.random() < chance) {
+    var n = scale[(Math.random() * scale.length) | 0];
+    voice(mtof(n), t, credits ? 1.5 : 1.9, 'sine', credits ? 0.085 : 0.07, 0.02);
+    if (Math.random() < 0.3) {
+      voice(mtof(n + 12), t + 0.06, 1.1, 'sine', 0.025, 0.02);
+    }
+  }
+
+  /* a little counter-figure for the roll */
+  if (credits && i % 8 === 6) {
+    voice(mtof(ch[3]), t, 1.2, 'triangle', 0.05, 0.03);
+  }
+};
+
+AU.tick = function () {
+  if (!AU.ready || AU.ctx.state !== 'running') return;
+  var look = AU.ctx.currentTime + 0.28;
+  var guard = 0;
+  while (AU.next < look && guard++ < 40) {
+    AU.schedule(AU.step, AU.next);
+    AU.next += (60 / AU.bpm()) / 2;
+    AU.step = (AU.step + 1) & 63;
+  }
+  AU.tone.frequency.setTargetAtTime(2600 - 1500 * AU.alt, AU.ctx.currentTime, 0.4);
+};
+
+AU.sfx = function (name) {
+  if (!AU.ready || AU.muted || AU.ctx.state !== 'running') return;
+  var t = AU.ctx.currentTime + 0.005;
+  switch (name) {
+    case 'step':  puff(t, 0.11, 460 + Math.random() * 160, 2.2, 0.05); break;
+    case 'pulse': glide(660, 330, t, 0.26, 'sine', 0.13); break;
+    case 'pick':  voice(mtof(83), t, 0.16, 'triangle', 0.10, 0.005, 'fx'); break;
+    case 'drop':  voice(mtof(69), t, 0.22, 'sine', 0.10, 0.006, 'fx'); puff(t, 0.09, 300, 1.6, 0.05); break;
+    case 'eat':
+      glide(520, 900, t, 0.14, 'sine', 0.16);
+      puff(t, 0.10, 900, 2.5, 0.07);
+      voice(mtof(88), t + 0.10, 0.30, 'sine', 0.09, 0.006, 'fx');
+      break;
+    case 'plant':
+      voice(mtof(74), t, 0.5, 'sine', 0.10, 0.008, 'fx');
+      voice(mtof(81), t + 0.09, 0.6, 'sine', 0.08, 0.008, 'fx');
+      break;
+    case 'split':
+      [74, 78, 81, 86].forEach(function (n, k) {
+        voice(mtof(n), t + k * 0.075, 0.55, 'sine', 0.085, 0.006, 'fx');
+      });
+      break;
+    case 'die':
+      glide(420, 120, t, 1.1, 'sine', 0.11);
+      voice(mtof(50), t, 1.4, 'triangle', 0.05, 0.2, 'fx');
+      break;
+    case 'born':
+      glide(200, 620, t, 0.5, 'sine', 0.10);
+      voice(mtof(76), t + 0.24, 0.7, 'sine', 0.08, 0.01, 'fx');
+      break;
+    case 'wake':
+      [55, 62, 67, 71, 74].forEach(function (n, k) {
+        voice(mtof(n), t + k * 0.16, 2.6, 'triangle', 0.075, 0.5, 'fx');
+      });
+      break;
+    case 'clear':
+      [62, 66, 69, 74, 78, 81].forEach(function (n, k) {
+        voice(mtof(n), t + k * 0.19, 3.4, 'sine', 0.10, 0.05, 'fx');
+      });
+      voice(mtof(38), t, 4.5, 'triangle', 0.07, 0.6, 'fx');
+      break;
+  }
+};
+
+/* ==================================================================
+   2b. words - the only ones in the whole game
+   ================================================================== */
+var T_KEYS = ['grass', 'dune', 'beach', 'shore', 'sea', 'river', 'bank',
+  'lake', 'lakeside', 'peak', 'snow', 'rock', 'foot',
+  'spent', 'restart', 'look', 'sound', 'clear', 'again',
+  'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10',
+  'c11', 'c12', 'c13', 'c14', 'c15', 'thx'];
+
+var T_TAB = {
+ja: ['そうげん','すなち','すなはま','なみうちぎわ','うみ','かわ','かわら','みずうみ','みずうみのほとり','ゆきのいただき','ゆきのしゃめん','いわば','ふもと',
+'ちからつきた','はじめから','ドラッグで せかいを みわたせる','おと','GAME CLEAR','もういちど あそぶ',
+'原案','ゲームデザイン','ディレクション','リードプログラマー','キャラクターデザイン','背景・美術','アニメーション','エフェクト','音楽・サウンド','UI デザイン','物理シミュレーション','地形生成','QA・デバッグ','プロデューサー','スペシャルサンクス',
+'この星のすべての水辺<br>単細胞のみなさん<br>そして あなた'],
+
+en: ['Grassland','Dunes','Beach','Shallows','Open Sea','River','Riverbank','Lake','Lakeshore','Snowy Peak','Snowfield','Rocks','Foothills',
+'Out of strength','Start over','Drag to look around','Sound','GAME CLEAR','Play again',
+'Concept','Game Design','Direction','Lead Programmer','Character Design','Art & Background','Animation','Effects','Music & Sound','UI Design','Physics','Terrain Generation','QA','Producer','Special Thanks',
+'Every shore on this planet<br>All single-celled folk<br>and you'],
+
+zhS: ['草原','沙地','海滩','浅滩','大海','河流','河岸','湖泊','湖畔','雪之顶','雪坡','岩场','山麓',
+'力竭了','从头开始','拖动可环视世界','声音','通关','再玩一次',
+'原案','游戏设计','导演','主程序','角色设计','美术・背景','动画','特效','音乐・音效','UI 设计','物理模拟','地形生成','测试','制作人','特别鸣谢',
+'这颗星球上所有的水边<br>各位单细胞生物<br>以及 你'],
+
+zhT: ['草原','沙地','海灘','淺灘','大海','河流','河岸','湖泊','湖畔','雪之頂','雪坡','岩場','山麓',
+'力竭了','從頭開始','拖曳可環視世界','聲音','通關','再玩一次',
+'原案','遊戲設計','導演','主程式','角色設計','美術・背景','動畫','特效','音樂・音效','UI 設計','物理模擬','地形生成','測試','製作人','特別鳴謝',
+'這顆星球上所有的水邊<br>各位單細胞生物<br>以及 你'],
+
+ko: ['초원','모래땅','모래사장','얕은 바다','바다','강','강가','호수','호숫가','눈 덮인 정상','눈 비탈','바위밭','산기슭',
+'힘이 다했다','처음부터','드래그해서 둘러보기','소리','GAME CLEAR','다시 하기',
+'원안','게임 디자인','디렉션','리드 프로그래머','캐릭터 디자인','배경・미술','애니메이션','이펙트','음악・사운드','UI 디자인','물리 시뮬레이션','지형 생성','QA','프로듀서','스페셜 땡스',
+'이 별의 모든 물가<br>단세포 여러분<br>그리고 당신'],
+
+es: ['Pradera','Arenal','Playa','Bajíos','Mar abierto','Río','Ribera','Lago','Orilla del lago','Cumbre nevada','Ladera nevada','Rocas','Falda',
+'Sin fuerzas','Empezar de nuevo','Arrastra para mirar alrededor','Sonido','JUEGO COMPLETADO','Jugar otra vez',
+'Concepto','Diseño de juego','Dirección','Programación principal','Diseño de personajes','Arte y fondos','Animación','Efectos','Música y sonido','Diseño de UI','Física','Generación de terreno','QA','Productor','Agradecimientos',
+'Cada orilla de este planeta<br>Todos los seres unicelulares<br>y tú'],
+
+pt: ['Pradaria','Areal','Praia','Águas rasas','Mar aberto','Rio','Margem','Lago','Beira do lago','Pico nevado','Encosta nevada','Rochas','Sopé',
+'Sem forças','Recomeçar','Arraste para olhar em volta','Som','JOGO CONCLUÍDO','Jogar de novo',
+'Conceito','Design de jogo','Direção','Programação principal','Design de personagens','Arte e cenários','Animação','Efeitos','Música e som','Design de UI','Física','Geração de terreno','QA','Produtor','Agradecimentos',
+'Cada margem deste planeta<br>Todos os seres unicelulares<br>e você'],
+
+fr: ['Prairie','Sables','Plage','Hauts-fonds','Haute mer','Rivière','Berge','Lac','Rive du lac','Sommet enneigé','Pente neigeuse','Rochers','Contreforts',
+'Plus de forces','Recommencer','Faites glisser pour regarder autour','Son','JEU TERMINÉ','Rejouer',
+'Concept','Game design','Réalisation','Programmation principale','Design des personnages','Décors et graphismes','Animation','Effets','Musique et son','Design UI','Physique','Génération du terrain','QA','Producteur','Remerciements',
+'Chaque rivage de cette planète<br>Tous les êtres unicellulaires<br>et vous'],
+
+de: ['Grasland','Sandfläche','Strand','Flachwasser','Offenes Meer','Fluss','Flussufer','See','Seeufer','Verschneiter Gipfel','Schneehang','Felsen','Bergfuß',
+'Kraft am Ende','Von vorn beginnen','Ziehen zum Umsehen','Ton','GESCHAFFT','Noch einmal spielen',
+'Konzept','Gamedesign','Regie','Leitende Programmierung','Charakterdesign','Grafik und Hintergründe','Animation','Effekte','Musik und Sound','UI-Design','Physik','Geländegenerierung','QA','Produzent','Besonderer Dank',
+'Jedes Ufer dieses Planeten<br>Alle Einzeller<br>und du'],
+
+it: ['Prateria','Sabbie','Spiaggia','Bassi fondali','Mare aperto','Fiume','Riva del fiume','Lago','Riva del lago','Vetta innevata','Pendio nevoso','Rocce','Pendici',
+'Forze esaurite','Ricomincia','Trascina per guardarti intorno','Audio','GIOCO COMPLETATO','Gioca ancora',
+'Ideazione','Game design','Regia','Programmazione principale','Design dei personaggi','Arte e fondali','Animazione','Effetti','Musica e suono','Design UI','Fisica','Generazione del terreno','QA','Produttore','Ringraziamenti',
+'Ogni riva di questo pianeta<br>Tutti gli esseri unicellulari<br>e tu'],
+
+ru: ['Луг','Пески','Пляж','Отмель','Открытое море','Река','Берег реки','Озеро','Берег озера','Снежная вершина','Снежный склон','Скалы','Подножие',
+'Силы кончились','Начать заново','Перетащите, чтобы осмотреться','Звук','ИГРА ПРОЙДЕНА','Играть снова',
+'Идея','Гейм-дизайн','Режиссура','Ведущий программист','Дизайн персонажей','Графика и фоны','Анимация','Эффекты','Музыка и звук','Дизайн интерфейса','Физика','Генерация ландшафта','Тестирование','Продюсер','Особая благодарность',
+'Каждому берегу этой планеты<br>Всем одноклеточным<br>и тебе'],
+
+nl: ['Grasland','Zandvlakte','Strand','Ondiep water','Open zee','Rivier','Rivieroever','Meer','Meeroever','Besneeuwde top','Sneeuwhelling','Rotsen','Bergvoet',
+'Krachten op','Opnieuw beginnen','Sleep om rond te kijken','Geluid','UITGESPEELD','Opnieuw spelen',
+'Concept','Gameontwerp','Regie','Hoofdprogrammeur','Personageontwerp','Beeld en achtergronden','Animatie','Effecten','Muziek en geluid','UI-ontwerp','Fysica','Terreingeneratie','QA','Producent','Speciale dank',
+'Elke oever van deze planeet<br>Alle eencelligen<br>en jij'],
+
+pl: ['Łąka','Piaski','Plaża','Płycizna','Otwarte morze','Rzeka','Brzeg rzeki','Jezioro','Brzeg jeziora','Ośnieżony szczyt','Śnieżny stok','Skały','Podnóże',
+'Brak sił','Zacznij od nowa','Przeciągnij, aby się rozejrzeć','Dźwięk','GRA UKOŃCZONA','Zagraj ponownie',
+'Pomysł','Projekt gry','Reżyseria','Główny programista','Projekt postaci','Grafika i tła','Animacja','Efekty','Muzyka i dźwięk','Projekt UI','Fizyka','Generowanie terenu','QA','Producent','Podziękowania',
+'Każdemu brzegowi tej planety<br>Wszystkim jednokomórkowym<br>i tobie'],
+
+tr: ['Çayır','Kumluk','Kumsal','Sığlık','Açık deniz','Nehir','Nehir kıyısı','Göl','Göl kıyısı','Karlı zirve','Karlı yamaç','Kayalık','Etek',
+'Gücü tükendi','Baştan başla','Etrafa bakmak için sürükleyin','Ses','OYUN TAMAMLANDI','Tekrar oyna',
+'Konsept','Oyun tasarımı','Yönetmenlik','Baş programcı','Karakter tasarımı','Grafik ve arka planlar','Animasyon','Efektler','Müzik ve ses','Arayüz tasarımı','Fizik','Arazi üretimi','Test','Yapımcı','Özel teşekkür',
+'Bu gezegenin her kıyısına<br>Tüm tek hücrelilere<br>ve sana'],
+
+ar: ['مرج','رمال','شاطئ','مياه ضحلة','بحر مفتوح','نهر','ضفة النهر','بحيرة','ضفة البحيرة','قمة مثلجة','منحدر ثلجي','صخور','سفح الجبل',
+'نفدت القوة','البدء من جديد','اسحب للنظر حولك','الصوت','أُكملت اللعبة','العب مرة أخرى',
+'الفكرة','تصميم اللعبة','الإخراج','المبرمج الرئيسي','تصميم الشخصيات','الرسوم والخلفيات','التحريك','المؤثرات','الموسيقى والصوت','تصميم الواجهة','الفيزياء','توليد التضاريس','الاختبار','المنتج','شكر خاص',
+'كل شاطئ على هذا الكوكب<br>كل الكائنات وحيدة الخلية<br>وأنت'],
+
+hi: ['घास का मैदान','रेतीली ज़मीन','समुद्रतट','उथला पानी','खुला समुद्र','नदी','नदी किनारा','झील','झील किनारा','बर्फ़ीली चोटी','बर्फ़ीली ढलान','चट्टानें','तलहटी',
+'शक्ति समाप्त','फिर से शुरू करें','चारों ओर देखने के लिए खींचें','ध्वनि','खेल पूरा हुआ','फिर से खेलें',
+'संकल्पना','गेम डिज़ाइन','निर्देशन','मुख्य प्रोग्रामर','चरित्र डिज़ाइन','कला और पृष्ठभूमि','एनिमेशन','प्रभाव','संगीत और ध्वनि','UI डिज़ाइन','भौतिकी','भू-भाग निर्माण','परीक्षण','निर्माता','विशेष धन्यवाद',
+'इस ग्रह के हर जल-तट को<br>सभी एककोशिकीय जीवों को<br>और आपको'],
+
+id: ['Padang rumput','Hamparan pasir','Pantai','Perairan dangkal','Laut lepas','Sungai','Tepi sungai','Danau','Tepi danau','Puncak bersalju','Lereng bersalju','Bebatuan','Kaki gunung',
+'Kehabisan tenaga','Mulai dari awal','Seret untuk melihat sekeliling','Suara','GAME SELESAI','Main lagi',
+'Konsep','Desain gim','Penyutradaraan','Pemrogram utama','Desain karakter','Seni dan latar','Animasi','Efek','Musik dan suara','Desain UI','Fisika','Pembuatan medan','QA','Produser','Terima kasih khusus',
+'Setiap tepian air di planet ini<br>Semua makhluk bersel tunggal<br>dan kamu'],
+
+vi: ['Thảo nguyên','Bãi cát','Bờ biển','Vùng nước nông','Biển khơi','Sông','Bờ sông','Hồ','Bờ hồ','Đỉnh tuyết','Sườn tuyết','Vùng đá','Chân núi',
+'Đã kiệt sức','Bắt đầu lại','Kéo để nhìn quanh','Âm thanh','HOÀN THÀNH','Chơi lại',
+'Ý tưởng','Thiết kế trò chơi','Đạo diễn','Lập trình chính','Thiết kế nhân vật','Mỹ thuật và bối cảnh','Hoạt hình','Hiệu ứng','Âm nhạc và âm thanh','Thiết kế giao diện','Vật lý','Tạo địa hình','Kiểm thử','Nhà sản xuất','Cảm ơn đặc biệt',
+'Mọi bờ nước trên hành tinh này<br>Tất cả sinh vật đơn bào<br>và bạn'],
+
+th: ['ทุ่งหญ้า','ผืนทราย','ชายหาด','น้ำตื้น','ทะเลเปิด','แม่น้ำ','ริมแม่น้ำ','ทะเลสาบ','ริมทะเลสาบ','ยอดเขาหิมะ','ลาดหิมะ','ลานหิน','เชิงเขา',
+'หมดแรงแล้ว','เริ่มใหม่','ลากเพื่อมองไปรอบ ๆ','เสียง','จบเกม','เล่นอีกครั้ง',
+'แนวคิด','ออกแบบเกม','กำกับ','โปรแกรมเมอร์หลัก','ออกแบบตัวละคร','ศิลป์และฉากหลัง','แอนิเมชัน','เอฟเฟกต์','ดนตรีและเสียง','ออกแบบ UI','ฟิสิกส์','สร้างภูมิประเทศ','ทดสอบ','ผู้อำนวยการผลิต','ขอบคุณเป็นพิเศษ',
+'ทุกริมน้ำบนดาวดวงนี้<br>สิ่งมีชีวิตเซลล์เดียวทุกตัว<br>และคุณ']
+};
+
+var T = {}, LANG = 'en';
+(function () {
+  var list = (navigator.languages && navigator.languages.length)
+    ? navigator.languages : [navigator.language || 'en'];
+  for (var i = 0; i < list.length; i++) {
+    var tag = String(list[i]).toLowerCase();
+    if (tag.indexOf('zh') === 0) {
+      LANG = /hant|tw|hk|mo/.test(tag) ? 'zhT' : 'zhS';
+      break;
+    }
+    var base = tag.split('-')[0];
+    if (T_TAB[base]) { LANG = base; break; }
+  }
+  var row = T_TAB[LANG] || T_TAB.en;
+  for (var k = 0; k < T_KEYS.length; k++) T[T_KEYS[k]] = row[k];
+  var d = document.documentElement;
+  d.lang = LANG === 'zhS' ? 'zh-Hans' : (LANG === 'zhT' ? 'zh-Hant' : LANG);
+  if (LANG === 'ar') d.dir = 'rtl';
+})();
+
+(function () {
+  function put(sel, txt) { var e = document.querySelector(sel); if (e) e.textContent = txt; }
+  put('#placeTxt', T.grass);
+  put('.over .msg', T.spent);
+  put('#restart', T.restart);
+  put('.over .hint2', T.look);
+  put('.credits .clear', T.clear);
+  put('#again', T.again);
+  put('.credits .title', LANG === 'ja' ? 'むにゅ' : 'Munyu');
+  var snd = document.getElementById('snd');
+  if (snd) snd.setAttribute('aria-label', T.sound);
+  var roles = document.querySelectorAll('.credits .role');
+  for (var i = 0; i < roles.length && i < 15; i++) roles[i].textContent = T['c' + (i + 1)];
+  var names = document.querySelectorAll('.credits .name');
+  if (names.length) names[names.length - 1].innerHTML = T.thx;
+})();
+
+/* ==================================================================
+   3. canvas
+   ================================================================== */
+var cv = document.getElementById('c');
+var ctx = cv.getContext('2d', { alpha: false });
+var W = 0, H = 0, DPR = 1;
+
+function resize() {
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = cv.clientWidth || window.innerWidth || 960;
+  H = cv.clientHeight || window.innerHeight || 600;
+  cv.width = Math.round(W * DPR);
+  cv.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  /* enough ground tiles for what is on screen plus a ring around it */
+  tileCap = clamp((Math.ceil(W / 640) + 3) * (Math.ceil(H / 640) + 3), 24, 48);
+}
+window.addEventListener('resize', resize);
+
+var WORLD = { w: 25600, h: 17920 };   /* both exact multiples of CHUNK */
+var cam = { x: WORLD.w / 2, y: WORLD.h / 2 };
+
+/* The world is a torus: walk off one edge and you come back on the
+   other. Every edge is deep ocean for thousands of pixels, so the
+   join is never visible. */
+function wrapX(x) { x %= WORLD.w; return x < 0 ? x + WORLD.w : x; }
+function wrapY(y) { y %= WORLD.h; return y < 0 ? y + WORLD.h : y; }
+/* the shortest way from b to a, going round if that is nearer */
+function relX(a, b) { var d = (a - b) % WORLD.w; if (d > WORLD.w * 0.5) d -= WORLD.w; else if (d < -WORLD.w * 0.5) d += WORLD.w; return d; }
+function relY(a, b) { var d = (a - b) % WORLD.h; if (d > WORLD.h * 0.5) d -= WORLD.h; else if (d < -WORLD.h * 0.5) d += WORLD.h; return d; }
+/* what to add to a stored position to draw it nearest the camera */
+function offX(x) { var d = x - cam.x; return d > WORLD.w * 0.5 ? -WORLD.w : (d < -WORLD.w * 0.5 ? WORLD.w : 0); }
+function offY(y) { var d = y - cam.y; return d > WORLD.h * 0.5 ? -WORLD.h : (d < -WORLD.h * 0.5 ? WORLD.h : 0); }
+var GAME = { state: 'play', t: 0, dark: 0, lid: 0, closing: 0, plants: 0, tutorCool: 30 };
+var camFree = { x: 0, y: 0 };
+
+/* ==================================================================
+   4. input - one pointer, five gestures, no buttons
+   ================================================================== */
+var MAXDRAG = 108;
+var IN = {
+  down: false,
+  ox: 0, oy: 0,     /* dynamic joystick origin, screen space */
+  x: 0, y: 0,
+  dx: 0, dy: 0, mag: 0,
+  downT: 0, moved: 0,
+  lastAng: 0, hasAng: false,
+  spinAcc: 0,
+  flips: 0,
+  pdx: 0, pdy: 0,
+  tense: 0,
+  visible: false,
+  holding: null
+};
+
+var STEER = { dx: 1, dy: 0, mag: 0, spin: 0, quiver: 0, tense: 0 };
+var KEYS = Object.create(null);
+function touched() {
+  AU.init();
+}
+
+function localPt(e) {
+  var r = cv.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+
+var stage = document.getElementById('stage');
+
+stage.addEventListener('pointerdown', function (e) {
+  touched();
+  if (GAME.state === 'clear') return;
+  if (GAME.state === 'credits') {
+    var pc = localPt(e);
+    IN.x = pc.x; IN.y = pc.y; IN.visible = true; IN.down = true;
+    e.preventDefault();
+    return;
+  }
+  var p = localPt(e);
+  if (stage.setPointerCapture) stage.setPointerCapture(e.pointerId);
+  IN.down = true; IN.visible = true;
+  IN.ox = p.x; IN.oy = p.y; IN.x = p.x; IN.y = p.y;
+  IN.dx = 0; IN.dy = 0; IN.mag = 0;
+  IN.downT = performance.now(); IN.moved = 0;
+  IN.hasAng = false; IN.spinAcc = 0; IN.flips = 0;
+  IN.pdx = 0; IN.pdy = 0;
+  if (GAME.state === 'play') {
+    IN.holding = grabFlower(wrapX(p.x - W / 2 + cam.x), wrapY(p.y - H / 2 + cam.y));
+    if (IN.holding) AU.sfx('pick');
+  }
+  e.preventDefault();
+}, { passive: false });
+
+stage.addEventListener('pointermove', function (e) {
+  var p = localPt(e);
+  IN.visible = true;
+  var mx = p.x - IN.x, my = p.y - IN.y;
+  IN.x = p.x; IN.y = p.y;
+  if (!IN.down) return;
+
+  if (GAME.state === 'credits') { e.preventDefault(); return; }
+
+  /* once you are gone, the drag moves the view instead of a body */
+  if (GAME.state === 'dead') {
+    camFree.x = wrapX(camFree.x - mx);
+    camFree.y = wrapY(camFree.y - my);
+    e.preventDefault();
+    return;
+  }
+
+  var step = Math.sqrt(mx * mx + my * my);
+  IN.moved += step;
+
+  /* --- shake detection: count direction reversals --- */
+  if (step > 1.6) {
+    if (IN.pdx || IN.pdy) {
+      var dot = mx * IN.pdx + my * IN.pdy;
+      var np = Math.sqrt((mx * mx + my * my) * (IN.pdx * IN.pdx + IN.pdy * IN.pdy));
+      if (np > 0 && dot / np < -0.25) IN.flips += 1;
+    }
+    IN.pdx = mx; IN.pdy = my;
+  }
+
+  /* --- dynamic joystick: origin trails the pointer past MAXDRAG --- */
+  var dx = IN.x - IN.ox, dy = IN.y - IN.oy;
+  var d = Math.sqrt(dx * dx + dy * dy);
+  if (d > MAXDRAG) {
+    var k = 1 - MAXDRAG / d;
+    IN.ox += dx * k; IN.oy += dy * k;
+    dx = IN.x - IN.ox; dy = IN.y - IN.oy;
+    d = MAXDRAG;
+  }
+  IN.dx = dx; IN.dy = dy;
+  IN.mag = clamp(d / MAXDRAG, 0, 1);
+
+  /* --- circling detection: signed angular travel of the stick --- */
+  if (d > 26) {
+    var ang = Math.atan2(dy, dx);
+    if (IN.hasAng) IN.spinAcc += angDiff(ang, IN.lastAng);
+    IN.lastAng = ang; IN.hasAng = true;
+  } else {
+    IN.hasAng = false;
+  }
+  e.preventDefault();
+}, { passive: false });
+
+function release(e) {
+  if (!IN.down) return;
+  var held = performance.now() - IN.downT;
+  IN.down = false;
+  if (GAME.state !== 'play') {
+    IN.dx = IN.dy = 0; IN.mag = 0; IN.spinAcc = 0; IN.flips = 0;
+    if (e) e.preventDefault();
+    return;
+  }
+  if (IN.holding) {
+    var put = IN.holding;
+    put.held = false;
+    if (nearWater(put.x, put.y)) {
+      put.gen = 0; put.mine = true;
+      put.plant = SPLIT;
+      wrings.push({ x: put.x, y: put.y, r: 8, life: 1 });
+      AU.sfx('plant');
+    } else {
+      AU.sfx('drop');
+    }
+    IN.holding = null;
+  }
+  else if (held < 240 && IN.moved < 12) { player.pulse(1); AU.sfx('pulse'); }
+  else if (IN.tense > 0.35) player.release(IN.tense);
+  IN.dx = IN.dy = 0; IN.mag = 0; IN.spinAcc = 0; IN.flips = 0;
+  if (e) e.preventDefault();
+}
+stage.addEventListener('pointerup', release, { passive: false });
+stage.addEventListener('pointercancel', release, { passive: false });
+stage.addEventListener('pointerleave', function () { IN.visible = IN.down; });
+stage.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+/* keyboard, for desktop and for anyone who cannot drag */
+window.addEventListener('keydown', function (e) {
+  KEYS[e.key.toLowerCase()] = true;
+  if (e.key === ' ') {
+    touched();
+    if (GAME.state === 'play') { player.pulse(1); AU.sfx('pulse'); }
+    e.preventDefault();
+  }
+  if (e.key.indexOf('Arrow') === 0) { touched(); e.preventDefault(); }
+});
+window.addEventListener('keyup', function (e) { KEYS[e.key.toLowerCase()] = false; });
+
+/* the sound switch */
+var sndBtn = document.getElementById('snd');
+sndBtn.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+sndBtn.addEventListener('click', function (e) {
+  e.stopPropagation();
+  AU.init();
+  AU.setMuted(!AU.muted);
+  sndBtn.classList.toggle('muted', AU.muted);
+});
+
+function readSteer(dt) {
+  if (GAME.state !== 'play') {
+    STEER.mag = 0; STEER.spin = 0; STEER.quiver = 0; STEER.tense = 0;
+    return STEER;
+  }
+  var kx = 0, ky = 0;
+  if (KEYS['arrowleft'] || KEYS['a']) kx -= 1;
+  if (KEYS['arrowright'] || KEYS['d']) kx += 1;
+  if (KEYS['arrowup'] || KEYS['w']) ky -= 1;
+  if (KEYS['arrowdown'] || KEYS['s']) ky += 1;
+
+  var dx = IN.dx, dy = IN.dy, mag = IN.mag;
+
+  /* A drag that started on a blossom carries the blossom. You follow
+     it at arm's length - hold the blossom out to one side and you walk
+     that way, so it can be led right across the world. */
+  if (IN.holding) {
+    IN.spinAcc = 0; IN.flips = 0;
+    var hx = relX(IN.holding.x, player.x), hy = relY(IN.holding.y, player.y);
+    var hd = Math.sqrt(hx * hx + hy * hy);
+    var keep = player.r0 * player.area + 34;
+    dx = hx; dy = hy;
+    mag = clamp((hd - keep) / 110, 0, 1);
+  }
+  if (kx || ky) {
+    var kl = Math.sqrt(kx * kx + ky * ky);
+    dx = kx / kl * MAXDRAG; dy = ky / kl * MAXDRAG; mag = 1;
+    touched();
+  }
+
+  /* hold to contract */
+  var wantTense = 0;
+  if (KEYS['shift']) wantTense = 1;
+  else if (IN.down && !IN.holding && IN.moved < 26 &&
+           performance.now() - IN.downT > 320) wantTense = 1;
+  IN.tense = lerp(IN.tense, wantTense, 1 - Math.pow(0.02, dt));
+
+  /* circling -> rotate. spinAcc bleeds off so you must keep circling. */
+  IN.spinAcc *= Math.pow(0.16, dt);
+  var spin = clamp(IN.spinAcc * 0.42, -1, 1);
+  if (KEYS['q']) spin = -1;
+  if (KEYS['e']) spin = 1;
+
+  /* reversals -> quiver */
+  IN.flips *= Math.pow(0.06, dt);
+  var quiver = clamp(IN.flips / 5, 0, 1);
+  if (KEYS['x']) quiver = 1;
+
+  /* while rotating or quivering, translation politely steps back */
+  mag *= (1 - Math.abs(spin) * 0.55) * (1 - quiver * 0.4) * (1 - IN.tense * 0.8);
+
+  if (dx || dy) { STEER.dx = dx; STEER.dy = dy; }
+  STEER.mag = mag;
+  STEER.spin = spin;
+  STEER.quiver = quiver;
+  STEER.tense = IN.tense;
+  return STEER;
+}
+
+/* ==================================================================
+   5. the land
+   ------------------------------------------------------------------
+   The whole world is one set of analytic fields, so the same maths
+   that paints the ground also tells a creature what it is standing
+   on. At this size it cannot be baked in one piece, so it is baked
+   in 640px tiles on demand and cached.
+   ================================================================== */
+
+/* everything past this ring is open ocean, all the way round */
+var SEA_EDGE = 3000;
+function landSD(x, y) {
+  var cxw = WORLD.w * 0.5, cyw = WORLD.h * 0.5;
+  var hw = cxw - SEA_EDGE, hh = cyw - SEA_EDGE;
+  var dx = Math.abs(x - cxw) - hw, dy = Math.abs(y - cyw) - hh;
+  var mx = dx > 0 ? dx : 0, my = dy > 0 ? dy : 0;
+  var out = Math.sqrt(mx * mx + my * my) + Math.min(dx > dy ? dx : dy, 0);
+  var a = Math.atan2(y - cyw, x - cxw);
+  /* the wobble never exceeds 450, so at least 2550px of every edge is
+     open water and the two sides of the join look identical */
+  return out - (240 * Math.sin(3 * a + 0.7)
+              + 130 * Math.sin(5 * a - 1.9)
+              + 80 * Math.sin(8 * a + 2.4));
+}
+
+var COAST = 20500;
+function coastVal(x, y) {
+  return 0.58 * x + 0.81 * y
+       + 840 * Math.sin(y * 0.00045)
+       + 520 * Math.sin(y * 0.00095 + 1.1);
+}
+function shoreX(y) {
+  return (COAST - 0.81 * y
+        - 840 * Math.sin(y * 0.00045)
+        - 520 * Math.sin(y * 0.00095 + 1.1)) / 0.58;
+}
+
+/* the river runs on its own rotated axes, so it can meander toward
+   the sea instead of down the screen */
+function rivV(x, y) { return 0.66 * x + 0.75 * y; }
+function rivU(x, y) { return 0.75 * x - 0.66 * y; }
+function rivSpine(v) { return 1800 + 1040 * Math.sin(v * 0.00036) + 640 * Math.sin(v * 0.000825 + 1.7); }
+function rivHalf(v) {
+  return 300 + 110 * Math.sin(v * 0.00065) + 400 * clamp((v - 17000) / 5000, 0, 1);
+}
+function rivPoint(v, u) { return { x: 0.66 * v + 0.75 * u, y: 0.75 * v - 0.66 * u }; }
+var BANK = 220;
+
+/* the mountain. Nothing grows on it, and the higher you go the more
+   it costs to be there. */
+/* The climb is the difficulty. rMin guarantees that even the shortest
+   way up is a long way up - the coefficients below sum to 1, so the
+   wobble can never cut the skirt below rMin. */
+var MT = { x: 8200, y: 7000, rMin: 2400, rVar: 1300, rMax: 3700 };
+function mtW(a) {
+  return 0.5 + 0.5 * (0.55 * Math.sin(3 * a + 0.7)
+                    + 0.30 * Math.sin(5 * a - 1.9)
+                    + 0.15 * Math.sin(7 * a + 2.6));
+}
+function mtR(a) { return MT.rMin + MT.rVar * mtW(a); }
+function mountH(x, y) {
+  var dx = x - MT.x, dy = y - MT.y;
+  var r2 = dx * dx + dy * dy;
+  if (r2 > MT.rMax * MT.rMax) return 0;
+  var r = Math.sqrt(r2);
+  var R = mtR(Math.atan2(dy, dx));
+  if (r >= R) return 0;
+  return Math.pow(1 - r / R, 0.85);
+}
+
+/* meltwater gathers at the shallowest side of the mountain: the only
+   place you can farm enough blossoms for a climb */
+var LAKE = { x: 0, y: 0, r: 780, s: 1.7, a: 0 };
+(function () {
+  var best = 0, bw = 2;
+  for (var a = 0; a < TAU; a += 0.01) {
+    var w = mtW(a);
+    if (w < bw) { bw = w; best = a; }
+  }
+  LAKE.a = best;
+  var d = mtR(best) + LAKE.r * 0.72 + 210;
+  LAKE.x = MT.x + Math.cos(best) * d;
+  LAKE.y = MT.y + Math.sin(best) * d;
+})();
+function lakeAmt(x, y) {
+  var dx = x - LAKE.x, dy = y - LAKE.y;
+  var d2 = dx * dx + dy * dy;
+  if (d2 > LAKE.r * LAKE.r * 2.6) return -1e9;
+  var a = Math.atan2(dy, dx);
+  var rr = LAKE.r * (1 + 0.22 * Math.sin(3 * a + LAKE.s) + 0.13 * Math.sin(5 * a - LAKE.s * 1.6));
+  return rr - Math.sqrt(d2);
+}
+function mtBand(h) {
+  var k = Math.pow(h, 1 / 0.85), p = new Path2D(), first = true;
+  for (var a = 0; a <= TAU + 0.02; a += 0.035) {
+    var r = mtR(a) * (1 - k);
+    var x = MT.x + Math.cos(a) * r, y = MT.y + Math.sin(a) * r;
+    if (first) { p.moveTo(x, y); first = false; } else p.lineTo(x, y);
+  }
+  p.closePath();
+  return p;
+}
+
+/* patches of inland sand */
+var dunes = [];
+(function () {
+  var r = mulberry(717);
+  var guard = 0;
+  while (dunes.length < 46 && guard++ < 900) {
+    var x = r() * WORLD.w, y = r() * WORLD.h;
+    if (coastVal(x, y) > COAST - 1800) continue;
+    if (landSD(x, y) > -1100) continue;
+    var dx = x - MT.x, dy = y - MT.y;
+    if (dx * dx + dy * dy < 5200 * 5200) continue;
+    dunes.push({ x: x, y: y, r: 300 + r() * 520, s: r() * 6.2 });
+  }
+})();
+function duneAmt(x, y) {
+  var best = -1e9;
+  for (var i = 0; i < dunes.length; i++) {
+    var d = dunes[i], dx = x - d.x, dy = y - d.y;
+    var dist2 = dx * dx + dy * dy;
+    if (dist2 > 1100 * 1100) continue;
+    var a = Math.atan2(dy, dx);
+    var rr = d.r * (1 + 0.24 * Math.sin(3 * a + d.s) + 0.15 * Math.sin(5 * a - d.s * 1.7));
+    var v = rr - Math.sqrt(dist2);
+    if (v > best) best = v;
+  }
+  return best;
+}
+
+/* 0 grass · 1 sand · 2 mountain · 3 water · 4 deep water */
+function biomeAt(x, y) {
+  var os = landSD(x, y);
+  if (os > 500) return 4;
+  if (os > 0) return 3;
+  var c = coastVal(x, y);
+  if (c > COAST + 1800) return 4;
+  if (c > COAST) return 3;
+  /* the ring's beach only exists where there is land to put it on */
+  if (os > -520) return 1;
+  if (c > COAST - 900) return 1;
+  if (mountH(x, y) > 0) return 2;
+  var lk = lakeAmt(x, y);
+  if (lk > 0) return 3;
+  if (lk > -240) return 1;
+  var v = rivV(x, y), d = Math.abs(rivU(x, y) - rivSpine(v)), w = rivHalf(v);
+  if (d < w) return 3;
+  if (d < w + BANK) return 1;
+  if (duneAmt(x, y) > 0) return 1;
+  return 0;
+}
+function isWater(b) { return b >= 3; }
+
+function placeAt(x, y) {
+  var os = landSD(x, y);
+  if (os > 500) return ['sea', '#4b9fbe'];
+  if (os > 0) return ['shore', '#6fcbd6'];
+  var c = coastVal(x, y);
+  if (c > COAST + 1800) return ['sea', '#4b9fbe'];
+  if (c > COAST) return ['shore', '#6fcbd6'];
+  if (os > -520) return ['beach', '#e6cf9a'];
+  if (c > COAST - 900) return ['beach', '#e6cf9a'];
+  var lk = lakeAmt(x, y);
+  if (lk > 0) return ['lake', '#63c4d8'];
+  if (lk > -240) return ['lakeside', '#dcc79a'];
+  var h = mountH(x, y);
+  if (h > 0.75) return ['peak', '#e8f1f6'];
+  if (h > 0.52) return ['snow', '#cfe0ea'];
+  if (h > 0.28) return ['rock', '#9b9a92'];
+  if (h > 0) return ['foot', '#b4c489'];
+  var v = rivV(x, y), d = Math.abs(rivU(x, y) - rivSpine(v)), w = rivHalf(v);
+  if (d < w) return ['river', '#7ed4da'];
+  if (d < w + BANK) return ['bank', '#dcc79a'];
+  if (duneAmt(x, y) > 0) return ['dune', '#e8d5a4'];
+  return ['grass', '#8ec55e'];
+}
+
+/* a blossom put down within reach of water will take root */
+function nearWater(x, y, rad) {
+  rad = rad || 260;
+  if (isWater(biomeAt(wrapX(x), wrapY(y)))) return true;
+  for (var a = 0; a < 6.2; a += 0.45) {
+    var cs = Math.cos(a), sn = Math.sin(a);
+    if (isWater(biomeAt(wrapX(x + cs * rad), wrapY(y + sn * rad)))) return true;
+    if (isWater(biomeAt(wrapX(x + cs * rad * 0.5), wrapY(y + sn * rad * 0.5)))) return true;
+  }
+  return false;
+}
+
+/* the closest water in any direction, for someone who means to walk
+   there in a straight line */
+function nearestWater(x, y) {
+  for (var r = 240; r < 9000; r += 240) {
+    for (var k = 0; k < 26; k++) {
+      var a = (k / 26) * TAU + r * 0.013;
+      var px = wrapX(x + Math.cos(a) * r), py = wrapY(y + Math.sin(a) * r);
+      if (isWater(biomeAt(px, py))) return { x: px, y: py };
+    }
+  }
+  return null;
+}
+
+/* A place for a new blossom close by, favouring ground that is still
+   within reach of the water so the patch hugs the shore and can keep
+   spreading, and settling for any dry ground if it must. */
+function shoreSpot(x, y, rmin, rmax) {
+  var dry = null;
+  for (var k = 0; k < 40; k++) {
+    var a = rnd(0, TAU), d = rnd(rmin, rmax);
+    var px = wrapX(x + Math.cos(a) * d), py = wrapY(y + Math.sin(a) * d);
+    var b = biomeAt(px, py);
+    if (b !== 0 && b !== 1) continue;
+    if (!dry) dry = { x: px, y: py };
+    if (nearWater(px, py)) return { x: px, y: py };
+  }
+  return dry;
+}
+
+/* somewhere near (x,y) that is neither water nor bare mountain */
+function landSpot(x, y, rmin, rmax) {
+  var fallback = null;
+  for (var k = 0; k < 40; k++) {
+    var a = rnd(0, TAU), d = rnd(rmin, rmax);
+    var px = wrapX(x + Math.cos(a) * d);
+    var py = wrapY(y + Math.sin(a) * d);
+    var b = biomeAt(px, py);
+    if (b === 0) return { x: px, y: py };
+    if (b === 1 && !fallback) fallback = { x: px, y: py };
+  }
+  return fallback;
+}
+
+/* ---- world-scale paths, built once and reused by every tile ------ */
+var SHORE, SEA, LAND, RBANK, RWET, RFLOW, RCUR, OUTER, OUTSEA, MTB = [];
+/* the band has to cover every v the world can produce, or the river
+   is judged as water where nothing blue was ever painted */
+var RIV_V0 = -400, RIV_V1 = 0.66 * WORLD.w + 0.75 * WORLD.h + 400;
+
+function buildPaths() {
+  var y, v, pt, first;
+
+  SHORE = new Path2D(); first = true;
+  for (y = -200; y <= WORLD.h + 200; y += 16) {
+    var x = shoreX(y);
+    if (first) { SHORE.moveTo(x, y); first = false; } else SHORE.lineTo(x, y);
+  }
+  SEA = new Path2D(); first = true;
+  for (y = -200; y <= WORLD.h + 200; y += 16) {
+    var x2 = shoreX(y);
+    if (first) { SEA.moveTo(x2, y); first = false; } else SEA.lineTo(x2, y);
+  }
+  SEA.lineTo(WORLD.w + 2600, WORLD.h + 200);
+  SEA.lineTo(WORLD.w + 2600, -200);
+  SEA.closePath();
+
+  LAND = new Path2D();
+  LAND.rect(-3000, -3000, WORLD.w + 6000, WORLD.h + 6000);
+  LAND.addPath(SEA);
+
+  function band(pad) {
+    var p = new Path2D(), f = true;
+    for (v = RIV_V0; v <= RIV_V1; v += 40) {
+      pt = rivPoint(v, rivSpine(v) + rivHalf(v) + pad);
+      if (f) { p.moveTo(pt.x, pt.y); f = false; } else p.lineTo(pt.x, pt.y);
+    }
+    for (v = RIV_V1; v >= RIV_V0; v -= 40) {
+      pt = rivPoint(v, rivSpine(v) - rivHalf(v) - pad);
+      p.lineTo(pt.x, pt.y);
+    }
+    p.closePath();
+    return p;
+  }
+  RBANK = band(BANK); RWET = band(34); RFLOW = band(0);
+
+  RCUR = new Path2D(); first = true;
+  for (v = RIV_V0; v <= RIV_V1; v += 40) {
+    pt = rivPoint(v, rivSpine(v) + 46 * Math.sin(v * 0.002));
+    if (first) { RCUR.moveTo(pt.x, pt.y); first = false; } else RCUR.lineTo(pt.x, pt.y);
+  }
+
+  /* the ring of open water, traced by walking the level set of the
+     distance field so the paint and the biome always agree */
+  OUTER = new Path2D();
+  var ocx = WORLD.w * 0.5, ocy = WORLD.h * 0.5;
+  var maxR = Math.sqrt(ocx * ocx + ocy * ocy) + 900, oa, ofirst = true;
+  for (oa = 0; oa <= TAU + 0.004; oa += 0.006) {
+    var lo = 0, hi = maxR, ca = Math.cos(oa), sa = Math.sin(oa);
+    for (var ob = 0; ob < 24; ob++) {
+      var mid = (lo + hi) * 0.5;
+      if (landSD(ocx + ca * mid, ocy + sa * mid) < 0) lo = mid; else hi = mid;
+    }
+    if (ofirst) { OUTER.moveTo(ocx + ca * lo, ocy + sa * lo); ofirst = false; }
+    else OUTER.lineTo(ocx + ca * lo, ocy + sa * lo);
+  }
+  OUTER.closePath();
+  OUTSEA = new Path2D();
+  OUTSEA.rect(-9000, -9000, WORLD.w + 18000, WORLD.h + 18000);
+  OUTSEA.addPath(OUTER);
+
+  MTB = [
+    { h: 0.001, fill: '#9fb473', blur: 46 },
+    { h: 0.10,  fill: C.foot,    blur: 34 },
+    { h: 0.24,  fill: '#ab9b76', blur: 26 },
+    { h: 0.38,  fill: C.scree,   blur: 20 },
+    { h: 0.52,  fill: C.rock,    blur: 16 },
+    { h: 0.62,  fill: '#71767f', blur: 13 },
+    { h: 0.72,  fill: '#a8bccb', blur: 11 },
+    { h: 0.80,  fill: '#cfe0eb', blur: 9 },
+    { h: 0.88,  fill: C.snow,    blur: 7 },
+    { h: 0.95,  fill: C.snowHi,  blur: 6 }
+  ];
+  for (var i = 0; i < MTB.length; i++) MTB[i].path = mtBand(MTB[i].h);
+}
+
+/* ---- painterly tone, consistent between tiles -------------------- */
+var TONE = [];
+(function () {
+  var r = mulberry(20260907);
+  for (var i = 0; i < 1500; i++) {
+    TONE.push({
+      x: r() * WORLD.w, y: r() * WORLD.h, rr: 150 + r() * 470,
+      c: i % 3 === 0 ? C.grassLit : (i % 3 === 1 ? C.grassDim : C.grassSun),
+      a: 0.28 + r() * 0.36
+    });
+  }
+})();
+
+/* ---- tiles ------------------------------------------------------- */
+var CHUNK = 640, PAD = 60, TILE = CHUNK + PAD * 2;
+var tiles = Object.create(null), tileTick = 0, tileCap = 30;
+
+function softly(g, px, fn) {
+  var had = false;
+  try { g.filter = 'blur(' + px + 'px)'; had = g.filter !== 'none'; } catch (e) { had = false; }
+  fn();
+  try { g.filter = 'none'; } catch (e) { /* nothing to undo */ }
+  return had;
+}
+
+function bakeTile(cx, cy) {
+  var x0 = cx * CHUNK, y0 = cy * CHUNK;
+  var mx = x0 + CHUNK / 2, my = y0 + CHUNK / 2;
+  var cvs = document.createElement('canvas');
+  cvs.width = TILE; cvs.height = TILE;
+  var g = cvs.getContext('2d');
+  g.translate(PAD - x0, PAD - y0);
+  g.lineJoin = 'round'; g.lineCap = 'round';
+
+  var lx = x0 - PAD, ly = y0 - PAD, i, d;
+  var rng = mulberry(((cx & 4095) << 12 ^ (cy & 4095)) + 99991);
+
+  /* far out there is nothing but water - whether that is the ring
+     round the world or the open middle of the inner sea - and every
+     such tile looks exactly like every other one */
+  var sd = landSD(mx, my);
+  var cv0 = coastVal(mx, my);
+  if (sd > 1800 || cv0 > COAST + 2400) {
+    g.fillStyle = C.deep;
+    g.fillRect(lx, ly, TILE, TILE);
+    return cvs;
+  }
+
+  /* --- meadow --- */
+  g.fillStyle = C.grass;
+  g.fillRect(lx, ly, TILE, TILE);
+
+  for (i = 0; i < TONE.length; i++) {
+    var b = TONE[i];
+    if (b.x + b.rr < lx || b.x - b.rr > lx + TILE) continue;
+    if (b.y + b.rr < ly || b.y - b.rr > ly + TILE) continue;
+    var tg = g.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.rr);
+    tg.addColorStop(0, b.c);
+    tg.addColorStop(1, 'rgba(166,210,117,0)');
+    g.globalAlpha = b.a;
+    g.fillStyle = tg;
+    g.beginPath(); g.arc(b.x, b.y, b.rr, 0, TAU); g.fill();
+  }
+  g.globalAlpha = 1;
+
+  /* --- inland sand --- */
+  for (i = 0; i < dunes.length; i++) {
+    d = dunes[i];
+    if (Math.abs(d.x - mx) > d.r * 1.4 + CHUNK || Math.abs(d.y - my) > d.r * 1.4 + CHUNK) continue;
+    softly(g, 16, function () {
+      var p = new Path2D(), f = true;
+      for (var a = 0; a <= TAU + 0.01; a += 0.07) {
+        var rr = d.r * (1 + 0.24 * Math.sin(3 * a + d.s) + 0.15 * Math.sin(5 * a - d.s * 1.7));
+        var px = d.x + Math.cos(a) * rr, py = d.y + Math.sin(a) * rr;
+        if (f) { p.moveTo(px, py); f = false; } else p.lineTo(px, py);
+      }
+      p.closePath();
+      g.fillStyle = C.sand; g.fill(p);
+    });
+  }
+
+  /* --- what reaches this tile --- */
+  var nearCoast = Math.abs(cv0 - COAST) < 2400;
+  var nearOuter = sd > -2600;
+  var vv = rivV(mx, my);
+  var nearRiver = Math.abs(rivU(mx, my) - rivSpine(vv)) < rivHalf(vv) + 1400;
+
+  /* Every beach goes down before any water. Where a beach runs out
+     into a sea - the two seas overlap in one corner of the world - the
+     water is painted over it and the sand simply is not there. */
+  if (nearCoast) {
+    softly(g, 12, function () { g.strokeStyle = C.sand; g.lineWidth = 900; g.stroke(SHORE); });
+    softly(g, 9, function () { g.strokeStyle = C.sandWet; g.lineWidth = 260; g.stroke(SHORE); });
+  }
+  if (nearOuter) {
+    softly(g, 14, function () { g.strokeStyle = C.sand; g.lineWidth = 880; g.stroke(OUTER); });
+    softly(g, 10, function () { g.strokeStyle = C.sandWet; g.lineWidth = 250; g.stroke(OUTER); });
+  }
+
+  var riverTint = g.createLinearGradient(0, 0, WORLD.w, WORLD.h);
+  riverTint.addColorStop(0, '#7fd4d8'); riverTint.addColorStop(1, '#5cbfd0');
+  if (nearRiver) {
+    softly(g, 11, function () { g.fillStyle = C.sand; g.fill(RBANK); });
+    softly(g, 8, function () { g.fillStyle = C.sandWet; g.fill(RWET); });
+    g.fillStyle = riverTint; g.fill(RFLOW);
+  }
+  var ldx = mx - LAKE.x, ldy = my - LAKE.y;
+  if (ldx * ldx + ldy * ldy < (LAKE.r * 1.6 + CHUNK) * (LAKE.r * 1.6 + CHUNK)) {
+    var lp = new Path2D(), lf = true, la;
+    for (la = 0; la <= TAU + 0.01; la += 0.05) {
+      var lrr = LAKE.r * (1 + 0.22 * Math.sin(3 * la + LAKE.s) + 0.13 * Math.sin(5 * la - LAKE.s * 1.6));
+      var lpx = LAKE.x + Math.cos(la) * lrr, lpy = LAKE.y + Math.sin(la) * lrr;
+      if (lf) { lp.moveTo(lpx, lpy); lf = false; } else lp.lineTo(lpx, lpy);
+    }
+    lp.closePath();
+    softly(g, 16, function () {
+      g.strokeStyle = C.sand; g.lineWidth = 460; g.stroke(lp);
+      g.fillStyle = C.sand; g.fill(lp);
+    });
+    softly(g, 10, function () {
+      g.strokeStyle = C.sandWet; g.lineWidth = 150; g.stroke(lp);
+    });
+    var lg = g.createRadialGradient(LAKE.x, LAKE.y, 0, LAKE.x, LAKE.y, LAKE.r * 1.1);
+    lg.addColorStop(0, '#4fa9c4');
+    lg.addColorStop(0.55, C.water);
+    lg.addColorStop(1, C.shallow);
+    g.fillStyle = lg; g.fill(lp);
+    softly(g, 4, function () {
+      g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 10; g.stroke(lp);
+    });
+  }
+
+  /* --- the inner sea: everything past its shoreline is water --- */
+  if (nearCoast) {
+    g.save();
+    g.clip(SEA);
+    g.fillStyle = C.deep;
+    g.fillRect(lx, ly, TILE, TILE);
+    g.clip(OUTER);                 /* its shallows belong to its own shore */
+    softly(g, 14, function () {
+      g.strokeStyle = '#57b4c9'; g.lineWidth = 820; g.stroke(SHORE);
+      g.strokeStyle = 'rgba(150,225,222,.85)'; g.lineWidth = 780; g.stroke(SHORE);
+      g.strokeStyle = C.shallow; g.lineWidth = 360; g.stroke(SHORE);
+    });
+    g.restore();
+  }
+
+  /* --- the ocean that rings the whole world --- */
+  if (nearOuter) {
+    g.save();
+    g.clip(OUTSEA, 'evenodd');
+    g.fillStyle = C.deep;
+    g.fillRect(lx, ly, TILE, TILE);
+    g.clip(LAND, 'evenodd');       /* no shallows where the inner sea is */
+    softly(g, 14, function () {
+      g.strokeStyle = '#57b4c9'; g.lineWidth = 820; g.stroke(OUTER);
+      g.strokeStyle = 'rgba(150,225,222,.9)'; g.lineWidth = 420; g.stroke(OUTER);
+      g.strokeStyle = C.shallow; g.lineWidth = 180; g.stroke(OUTER);
+    });
+    g.restore();
+  }
+
+  /* --- surf, only along shores that really are shores --- */
+  if (nearCoast) {
+    g.save();
+    g.clip(OUTER);
+    softly(g, 4, function () {
+      g.strokeStyle = 'rgba(255,255,255,.30)'; g.lineWidth = 62; g.stroke(SHORE);
+      g.strokeStyle = C.foam; g.lineWidth = 16; g.stroke(SHORE);
+    });
+    g.restore();
+  }
+  if (nearOuter) {
+    g.save();
+    g.clip(LAND, 'evenodd');
+    softly(g, 4, function () {
+      g.strokeStyle = 'rgba(255,255,255,.30)'; g.lineWidth = 58; g.stroke(OUTER);
+      g.strokeStyle = C.foam; g.lineWidth = 15; g.stroke(OUTER);
+    });
+    g.restore();
+  }
+
+  /* --- the river's own water, last, on dry land only ---
+     surf would otherwise lay a white bar across either end of it */
+  if (nearRiver) {
+    g.save();
+    g.clip(LAND, 'evenodd');
+    g.clip(OUTER);
+    if (nearCoast || nearOuter) { g.fillStyle = riverTint; g.fill(RFLOW); }
+    softly(g, 5, function () {
+      g.save(); g.clip(RFLOW);
+      g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = 18; g.stroke(RCUR);
+      g.restore();
+    });
+    g.restore();
+  }
+
+  /* --- the mountain sits on top of everything --- */
+  var mdx = mx - MT.x, mdy = my - MT.y;
+  var nearMt = mdx * mdx + mdy * mdy < (MT.rMax + CHUNK) * (MT.rMax + CHUNK);
+  if (nearMt) {
+    for (i = 0; i < MTB.length; i++) {
+      (function (band) {
+        softly(g, band.blur, function () { g.fillStyle = band.fill; g.fill(band.path); });
+      })(MTB[i]);
+    }
+    g.save();
+    g.clip(MTB[0].path);
+
+    /* ridges running down from the summit, so the slope has structure */
+    g.lineCap = 'round';
+    for (i = 0; i < 26; i++) {
+      var ra = i / 26 * TAU + 0.21;
+      var wob = 0.09 + hash2(i, 3) * 0.15;
+      g.beginPath();
+      for (var u2 = 0.05; u2 <= 1.01; u2 += 0.05) {
+        var aa2 = ra + Math.sin(u2 * 5.4 + i * 1.7) * wob;
+        var rr2 = mtR(aa2) * u2;
+        var xx = MT.x + Math.cos(aa2) * rr2, yy = MT.y + Math.sin(aa2) * rr2;
+        if (u2 < 0.06) g.moveTo(xx, yy); else g.lineTo(xx, yy);
+      }
+      g.strokeStyle = i % 3 === 0 ? 'rgba(255,255,255,.22)' : 'rgba(88,112,140,.17)';
+      g.lineWidth = 5 + hash2(i, 9) * 9;
+      softly(g, 9, function () { g.stroke(); });
+    }
+
+    /* one cone of light, from the north-west */
+    var vg = g.createRadialGradient(
+      MT.x - MT.rMax * 0.34, MT.y - MT.rMax * 0.38, MT.rMax * 0.04,
+      MT.x, MT.y, MT.rMax * 1.02);
+    vg.addColorStop(0, 'rgba(255,255,255,.30)');
+    vg.addColorStop(0.34, 'rgba(255,255,255,0)');
+    vg.addColorStop(1, 'rgba(60,84,112,.46)');
+    g.fillStyle = vg;
+    g.fillRect(MT.x - MT.rMax * 1.2, MT.y - MT.rMax * 1.2, MT.rMax * 2.4, MT.rMax * 2.4);
+    g.restore();
+  }
+
+  /* --- scatter ------------------------------------------------- */
+  function spread(n, want, draw) {
+    for (var s = 0; s < n; s++) {
+      var sx = x0 - PAD + rng() * TILE, sy = y0 - PAD + rng() * TILE;
+      if (biomeAt(sx, sy) !== want) continue;
+      draw(sx, sy);
+    }
+  }
+
+  g.strokeStyle = C.tuft; g.lineWidth = 2.2;
+  g.beginPath();
+  spread(520, 0, function (sx, sy) {
+    var h = 5 + rng() * 6, sp = 2.2 + rng() * 2.2;
+    g.moveTo(sx, sy); g.lineTo(sx - sp, sy - h);
+    g.moveTo(sx, sy); g.lineTo(sx + sp * 0.7, sy - h * 0.85);
+  });
+  g.stroke();
+
+  g.fillStyle = 'rgba(150,203,113,.5)';
+  g.beginPath();
+  spread(150, 0, function (sx, sy) { g.moveTo(sx, sy); g.arc(sx, sy, 1.1 + rng() * 1.3, 0, TAU); });
+  g.fill();
+
+  g.fillStyle = C.speck;
+  g.beginPath();
+  spread(300, 1, function (sx, sy) { g.moveTo(sx, sy); g.arc(sx, sy, 0.7 + rng() * 1, 0, TAU); });
+  g.fill();
+
+  spread(28, 1, function (sx, sy) {
+    g.fillStyle = C.pebble;
+    g.beginPath();
+    g.ellipse(sx, sy, 2.2 + rng() * 2.4, 1.6 + rng() * 1.8, rng() * TAU, 0, TAU);
+    g.fill();
+  });
+
+  if (nearMt) {
+    g.fillStyle = C.grit;
+    g.beginPath();
+    spread(420, 2, function (sx, sy) {
+      if (mountH(sx, sy) > 0.70) return;          /* snow stays clean */
+      g.moveTo(sx, sy); g.arc(sx, sy, 0.9 + rng() * 2.1, 0, TAU);
+    });
+    g.fill();
+    spread(70, 2, function (sx, sy) {
+      var h = mountH(sx, sy);
+      if (h > 0.70) {
+        g.fillStyle = 'rgba(255,255,255,.85)';
+        g.beginPath(); g.arc(sx, sy, 0.9 + rng() * 1.6, 0, TAU); g.fill();
+      } else if (h > 0.22) {
+        g.fillStyle = 'rgba(120,118,112,.34)';
+        g.beginPath();
+        g.ellipse(sx, sy, 3 + rng() * 6, 2 + rng() * 4, rng() * TAU, 0, TAU);
+        g.fill();
+      }
+    });
+  }
+
+  return cvs;
+}
+
+/* least-recently-drawn wins eviction, and anything drawn in the last
+   two frames is never thrown away - that is what used to make whole
+   tiles blink out and get re-baked */
+/* Baking a tile costs a few milliseconds. Doing several in one frame
+   is what makes the picture catch every so often, so only ever one is
+   baked while drawing and the rest are done in the gaps between
+   frames, well before they are needed. */
+var bakeQ = [], bakeQd = Object.create(null), bakeIdle = 0;
+
+function queueTile(mi, mj) {
+  var key = mi + ',' + mj;
+  if (tiles[key] || bakeQd[key]) return;
+  bakeQd[key] = 1;
+  bakeQ.push(key);
+  if (bakeQ.length > 48) delete bakeQd[bakeQ.shift()];
+  startBaker();
+}
+
+function bakeOne() {
+  while (bakeQ.length) {
+    var key = bakeQ.shift();
+    delete bakeQd[key];
+    if (tiles[key]) continue;
+    var at = key.indexOf(',');
+    getTile(+key.slice(0, at), +key.slice(at + 1));
+    return true;
+  }
+  return false;
+}
+
+function startBaker() {
+  if (bakeIdle) return;
+  var go = function (deadline) {
+    bakeIdle = 0;
+    var n = 0;
+    do {
+      if (!bakeOne()) return;
+      n++;
+    } while (deadline && deadline.timeRemaining && deadline.timeRemaining() > 7 && n < 3);
+    if (bakeQ.length) startBaker();
+  };
+  bakeIdle = window.requestIdleCallback
+    ? window.requestIdleCallback(go, { timeout: 500 })
+    : setTimeout(function () { go(null); }, 0);
+  if (!bakeIdle) bakeIdle = 1;
+}
+
+function getTile(cx, cy) {
+  var key = cx + ',' + cy;
+  var t = tiles[key];
+  if (t) { t.u = tileTick; return t; }
+  t = { c: bakeTile(cx, cy), u: tileTick };
+  tiles[key] = t;
+  var keys = Object.keys(tiles);
+  while (keys.length > tileCap) {
+    var worst = null, wu = Infinity;
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (tiles[k].u >= tileTick - 1) continue;
+      if (tiles[k].u < wu) { wu = tiles[k].u; worst = k; }
+    }
+    if (worst === null) break;
+    delete tiles[worst];
+    keys = Object.keys(tiles);
+  }
+  return t;
+}
+buildPaths();
+
+/* ==================================================================
+   6. blossoms - the only food there is, and there is not much
+   ================================================================== */
+var flowers = [];
+var FLOWER_MAX = 300;   /* only planting ever gets you near this   */
+var NAT_MAX = 30;       /* what the world will grow on its own     */
+var FLOWER_SEED = 15;
+var SPLIT = 10;              /* seconds before a planted blossom parts */
+var flowerTimer = 30;
+
+function makeFlower(x, y) {
+  return {
+    x: x, y: y,
+    c: C.flowers[(Math.random() * C.flowers.length) | 0],
+    core: C.cores[(Math.random() * C.cores.length) | 0],
+    r: rnd(7, 10.5),
+    petals: 5 + ((Math.random() * 2) | 0),
+    rot: rnd(0, TAU), ph: rnd(0, TAU),
+    grow: 1, held: false, plant: 0, gen: 0, mine: false
+  };
+}
+/* blossoms only ever come up within reach of water, so the river and
+   the lake are the whole map as far as food is concerned */
+function sowFlower(sprout) {
+  for (var i = 0; i < 240; i++) {
+    var x, y;
+    if (Math.random() < 0.32) {
+      var la = rnd(0, TAU), ld = LAKE.r * 1.12 + rnd(60, 820);
+      x = LAKE.x + Math.cos(la) * ld; y = LAKE.y + Math.sin(la) * ld;
+    } else {
+      var v = rnd(4200, 26200);
+      var side = Math.random() < 0.5 ? -1 : 1;
+      var p = rivPoint(v, rivSpine(v) + side * (rivHalf(v) + BANK + rnd(50, 760)));
+      x = p.x; y = p.y;
+    }
+    x = wrapX(x); y = wrapY(y);
+    if (biomeAt(x, y) !== 0) continue;
+    var fl = makeFlower(x, y);
+    if (sprout) fl.grow = 0;
+    flowers.push(fl);
+    return fl;
+  }
+  return null;
+}
+for (var fq = 0; fq < FLOWER_SEED; fq++) sowFlower(false);
+
+/* pinch the one under the finger, if there is one */
+function grabFlower(wx, wy) {
+  var best = null, bd = 1e9;
+  for (var i = 0; i < flowers.length; i++) {
+    var fl = flowers[i];
+    if (fl.grow < 0.8 || fl.held) continue;
+    var dx = relX(fl.x, wx), dy = relY(fl.y, wy), d2 = dx * dx + dy * dy;
+    var reach = Math.max(34, fl.r * 3.4);
+    if (d2 < reach * reach && d2 < bd) { bd = d2; best = fl; }
+  }
+  if (best) { best.held = true; best.plant = 0; best.gen = 0; }
+  return best;
+}
+
+function onScreen(b, m) {
+  m = m || 0;
+  return Math.abs(relX(b.x, cam.x)) < W * 0.5 - m &&
+         Math.abs(relY(b.y, cam.y)) < H * 0.5 - m;
+}
+
+function audible(x, y) {
+  return Math.abs(relX(x, cam.x)) < W * 0.9 + 260 &&
+         Math.abs(relY(y, cam.y)) < H * 0.9 + 260;
+}
+
+/* ==================================================================
+   7. the creature
+   ------------------------------------------------------------------
+   A closed ring of point masses under Verlet integration, held
+   together by four competing forces:
+
+     radial tether   keeps it roughly round
+     link springs    keep the membrane from tearing
+     curvature blur  surface tension - this is what makes it gooey
+     area constraint conserves volume, so a squeeze anywhere bulges
+                     somewhere else. This is the "munyu".
+
+   Locomotion is real amoeboid crawling: a pseudopod is thrown out
+   ahead on a pulsing cycle, and the body streams after it.
+   ================================================================== */
+
+var STEP = 1 / 60;
+var K_RAD = 640;     /* radial tether stiffness               */
+var DAMP = 0.895;    /* membrane damping per step             */
+var LINK = 0.92;     /* neighbour link stiffness              */
+var SMOOTH = 0.17;   /* curvature relaxation (surface tension) */
+var ITER = 2;
+var AREA_K = 0.50;   /* volume conservation strength          */
+var PSEUDO = 1500;   /* pseudopod thrust on the leading arc    */
+var SPINF = 1050;    /* tangential force when rotating         */
+var QUIV = 5200;     /* shiver amplitude                       */
+var ACC = 1000;      /* streaming force                        */
+var MAXV = 272;
+var R_MIN = 30, R_MAX = 94;  /* empty and packed full                 */
+var FUEL_MAX = 1.6;          /* you can carry more than "full"        */
+var DRAIN = 0.0001;          /* fuel spent per pixel actually walked  */
+var MEAL = 0.032;            /* fifty blossoms fills you to the brim  */
+
+var STILL = { dx: 1, dy: 0, mag: 0, spin: 0, quiver: 0, tense: 0 };
+
+var eatTick = 0;
+var rings = [];      /* pulses - the only "speech" in this world */
+var wrings = [];     /* ripples where a creature crosses water   */
+var sparks = [];
+var slime = [];
+
+function Amoeba(o) {
+  this.n = o.n || 58;
+  this.scale = o.scale || 1;
+  this.fuel = (o.fuel == null) ? 0.62 : o.fuel;
+  this.food = null;
+  this.ate = 0;
+  this.fade = 0;      /* 0 alive, 0..1 dissolving */
+  this.gone = false;
+  this.respawnT = 0;
+  this.frozen = !!o.frozen;
+  this.wake = this.frozen ? 0 : 1;
+  this.slow = o.slow || 1;
+  this.r0 = lerp(R_MIN, R_MAX, this.fuel / FUEL_MAX) * this.scale;
+  this.x = o.x; this.y = o.y;
+  this.vx = 0; this.vy = 0;
+  this.hue = o.hue;
+  this.player = !!o.player;
+  this.ph = rnd(0, 90);
+  this.front = rnd(0, TAU);
+  this.face = this.front;
+  this.crawl = rnd(0, TAU);
+  this.spin = 0; this.quiver = 0; this.tense = 0;
+  this.area = 1; this.areaV = 0;
+  this.bodyRot = 0;
+  this.glow = 0;
+  this.speed = 0;
+  this.alt = 0;
+  this.ripples = [];
+  this.lastStampX = o.x; this.lastStampY = o.y;
+  this.wt = 0;
+
+  this.pts = [];
+  for (var i = 0; i < this.n; i++) {
+    var th = i / this.n * TAU;
+    var px = this.x + Math.cos(th) * this.r0;
+    var py = this.y + Math.sin(th) * this.r0;
+    this.pts.push({ x: px, y: py, px: px, py: py, ax: 0, ay: 0 });
+  }
+  this.sx = new Float64Array(this.n);
+  this.sy = new Float64Array(this.n);
+
+  /* a soft inner light that swings a beat behind the body */
+  this.nuc = { x: this.x, y: this.y, vx: 0, vy: 0 };
+
+  /* two dots and a blink */
+  this.eye = {
+    blink: 0, next: rnd(1.2, 4.5),
+    tx: 0, ty: 0, lx: 0, ly: 0, lookT: rnd(0.6, 2.4), wide: 0
+  };
+
+  this.mood = o.mood || 'drift';
+  this.tutor = null;      /* carry -> togo -> wait, then back to life */
+  this.tutorF = null;
+  this.tutorTo = null;
+  this.tutorIn = false;
+  this.seen = 0;
+  this.tutorT = 0;
+  this.timer = rnd(0.4, 2.2);
+  this.wx = 0; this.wy = 0; this.wm = 0;
+  this.steer = { dx: 1, dy: 0, mag: 0, spin: 0, quiver: 0, tense: 0 };
+}
+
+Amoeba.prototype.wob = function (i, t) {
+  var th = i / this.n * TAU, p = this.ph;
+  return 0.062 * Math.sin(3 * th + t * 0.72 + p)
+       + 0.044 * Math.sin(5 * th - t * 1.13 + p * 1.7)
+       + 0.054 * Math.sin(2 * th + t * 0.41 + p * 0.6)
+       + 0.020 * Math.sin(7 * th + t * 1.90 + p * 2.3);
+};
+
+Amoeba.prototype.rip = function (i) {
+  var s = 0, th = i / this.n * TAU;
+  for (var k = 0; k < this.ripples.length; k++) {
+    var r = this.ripples[k];
+    s += r.amp * Math.cos(r.k * th - r.phase);
+  }
+  return s;
+};
+
+/* a pulse: the body claps inward and a ring leaves the creature */
+Amoeba.prototype.pulse = function (s) {
+  s = s == null ? 1 : s;
+  if (this.gone || this.fade > 0 || this.glow > 0.85) return;
+  this.areaV += 2.9 * s;
+  this.ripples.push({ k: 0, amp: 0.10 * s, phase: 0, sp: 10.5, decay: 0.05 });
+  this.ripples.push({ k: 3, amp: 0.085 * s, phase: 0, sp: 7.6, decay: 0.04 });
+  this.glow = Math.min(1, this.glow + 0.95 * s);
+  rings.push({
+    x: this.x, y: this.y, r: this.r0 * 0.9, max: 300 + 160 * s,
+    life: 1, hue: this.hue, hit: [], src: this
+  });
+  for (var i = 0; i < 14; i++) {
+    var a = rnd(0, TAU), v = rnd(38, 108) * s;
+    sparks.push({
+      x: this.x + Math.cos(a) * this.r0 * 0.8,
+      y: this.y + Math.sin(a) * this.r0 * 0.8,
+      vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+      life: 1, decay: rnd(0.7, 1.5), r: rnd(1.4, 3.4), hue: this.hue
+    });
+  }
+};
+
+/* let go after a long press: the body springs back out */
+Amoeba.prototype.release = function (s) {
+  this.areaV += 4.2 * s;
+  this.ripples.push({ k: 0, amp: 0.13 * s, phase: 0, sp: 9.0, decay: 0.05 });
+  this.ripples.push({ k: 2, amp: 0.09 * s, phase: 1.1, sp: 6.2, decay: 0.05 });
+  this.glow = Math.min(1, this.glow + 0.7 * s);
+};
+
+/* everything it ever ate comes back up as a small meadow */
+Amoeba.prototype.die = function () {
+  this.fade = 0.001;
+  if (audible(this.x, this.y)) AU.sfx('die');
+  var n = clamp(Math.round(this.ate), 1, 9), i;
+  for (i = 0; i < n; i++) {
+    var spot = landSpot(this.x, this.y, this.r0 * 0.3, this.r0 * 1.9 + 34);
+    if (!spot) continue;
+    var fl = makeFlower(spot.x, spot.y);
+    fl.grow = 0;
+    flowers.push(fl);
+  }
+  for (i = 0; i < 30; i++) {
+    var ar = rnd(0, TAU), vr = rnd(26, 120);
+    sparks.push({
+      x: this.x, y: this.y, vx: Math.cos(ar) * vr, vy: Math.sin(ar) * vr,
+      life: 1, decay: rnd(0.55, 1.1), r: rnd(1.4, 3.4), hue: this.hue
+    });
+  }
+  rings.push({
+    x: this.x, y: this.y, r: this.r0, max: 320,
+    life: 1, hue: this.hue, hit: [], src: this
+  });
+};
+
+/* it re-forms among the blossoms it left behind */
+Amoeba.prototype.respawnAt = function (x, y, fuel) {
+  this.x = x; this.y = y; this.vx = 0; this.vy = 0;
+  this.fuel = fuel; this.ate = 0;
+  this.fade = 0; this.gone = false; this.food = null;
+  this.area = 1; this.areaV = 0; this.glow = 0.85;
+  this.ripples.length = 0;
+  this.r0 = lerp(R_MIN, R_MAX, fuel / FUEL_MAX) * this.scale;
+  var seed = this.r0 * 0.22;
+  for (var i = 0; i < this.n; i++) {
+    var th = i / this.n * TAU, q = this.pts[i];
+    q.x = q.px = x + Math.cos(th) * seed;
+    q.y = q.py = y + Math.sin(th) * seed;
+  }
+  this.nuc.x = x; this.nuc.y = y; this.nuc.vx = 0; this.nuc.vy = 0;
+  this.lastStampX = x; this.lastStampY = y;
+  if (audible(x, y)) AU.sfx('born');
+  rings.push({ x: x, y: y, r: 6, max: 200, life: 1, hue: this.hue, hit: [], src: this });
+};
+
+Amoeba.prototype.reborn = function () {
+  var x = this.x, y = this.y, i;
+  if (this.player) {
+    for (i = 0; i < 60; i++) {
+      var a = rnd(0, TAU), d = rnd(60, 320);
+      var px2 = clamp(this.x + Math.cos(a) * d, 140, WORLD.w - 140);
+      var py2 = clamp(this.y + Math.sin(a) * d, 140, WORLD.h - 140);
+      if (biomeAt(px2, py2) === 0) { x = px2; y = py2; break; }
+    }
+  } else {
+    for (i = 0; i < 90; i++) {
+      var tx = rnd(220, WORLD.w - 220), ty = rnd(220, WORLD.h - 220);
+      if (biomeAt(tx, ty) === 0) { x = tx; y = ty; break; }
+    }
+  }
+  this.respawnAt(x, y, this.player ? 0.46 : rnd(0.5, 0.8));
+};
+
+/* a blossom, swallowed whole */
+Amoeba.prototype.eat = function (fl) {
+  this.ate++;
+  this.fuel = clamp(this.fuel + MEAL, 0, FUEL_MAX);
+  this.areaV += 2.0;
+  this.ripples.push({ k: 0, amp: 0.075, phase: 0, sp: 9.5, decay: 0.05 });
+  this.glow = Math.min(1, this.glow + 0.55);
+  this.eye.blink = 1;
+  this.food = null;
+  if (audible(fl.x, fl.y)) AU.sfx('eat');
+  for (var i = 0; i < 12; i++) {
+    var a = rnd(0, TAU), v = rnd(30, 92);
+    sparks.push({
+      x: fl.x, y: fl.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+      life: 1, decay: rnd(0.9, 1.7), r: rnd(1.2, 2.9), hue: this.hue, col: fl.c
+    });
+  }
+};
+
+Amoeba.prototype.step = function (dt, t, s) {
+  var n = this.n, p = this.pts, i, q;
+
+  if (this.gone) {
+    if (this.player) return;        /* no second chances */
+    this.respawnT -= dt;
+    if (this.respawnT <= 0) this.reborn();
+    return;
+  }
+  if (this.fade > 0) {
+    this.fade += dt * 1.2;
+    if (this.fade >= 1) {
+      this.gone = true;
+      this.respawnT = this.player ? 1.1 : rnd(5, 11);
+      return;
+    }
+    s = STILL;
+  }
+  if (this.frozen && this.wake < 1) s = STILL;
+
+  /* ---- expression easing -------------------------------------- */
+  if (s.mag > 0.03) {
+    this.front = angLerp(this.front, Math.atan2(s.dy, s.dx), 1 - Math.pow(0.0007, dt));
+  }
+  this.spin = lerp(this.spin, s.spin, 1 - Math.pow(0.03, dt));
+  this.quiver = lerp(this.quiver, s.quiver, 1 - Math.pow(0.004, dt));
+  this.tense = lerp(this.tense, s.tense, 1 - Math.pow(0.015, dt));
+  this.glow *= Math.pow(0.13, dt);
+
+  /* ---- crawl rhythm: extend, stream, extend -------------------- */
+  this.crawl += dt * (2.0 + 5.4 * s.mag + Math.abs(this.spin) * 2.4);
+  var cyc = 0.5 + 0.5 * Math.sin(this.crawl);
+
+  /* ---- volume spring ------------------------------------------ */
+  var areaTarget = 1 - this.tense * 0.24;
+  this.areaV += (areaTarget - this.area) * 128 * dt;
+  this.areaV *= Math.pow(0.05, dt);
+  this.area = clamp(this.area + this.areaV * dt, 0.62, 1.42);
+
+  /* ---- ripples ------------------------------------------------ */
+  for (i = this.ripples.length - 1; i >= 0; i--) {
+    var rp = this.ripples[i];
+    rp.phase += rp.sp * dt;
+    rp.amp *= Math.pow(rp.decay, dt);
+    if (rp.amp < 0.0025) this.ripples.splice(i, 1);
+  }
+
+  /* ---- body streams forward ----------------------------------- */
+  this.alt = mountH(this.x, this.y);
+  /* Ground drag. The gait is scaled by exactly the same factor as the
+     speed, so a slope only makes the crawl slower - never misshapen. */
+  this.deep = clamp((this.alt - 0.60) / 0.40, 0, 1);
+  this.peak = clamp((this.alt - 0.85) / 0.15, 0, 1);
+  var terr = this.frozen ? 1 : (1 - 0.55 * this.alt) * (1 - 0.45 * this.deep);
+  this.terr = terr;
+  var vigor = (0.70 + 0.58 * this.fuel) * terr * this.slow;
+  var thrust = (0.28 + 0.92 * cyc) * s.mag * (1 - this.tense * 0.8);
+  this.vx += Math.cos(this.front) * thrust * ACC * vigor * dt;
+  this.vy += Math.sin(this.front) * thrust * ACC * vigor * dt;
+  if (this.quiver > 0.01) {
+    this.vx += Math.sin(t * 39.0 + this.ph) * this.quiver * 210 * dt;
+    this.vy += Math.cos(t * 43.7 + this.ph) * this.quiver * 210 * dt;
+  }
+  var fr = Math.pow(0.055, dt);
+  this.vx *= fr; this.vy *= fr;
+
+  var vmax = MAXV * vigor;
+  var sp = Math.sqrt(this.vx * this.vx + this.vy * this.vy);
+  if (sp > vmax) { this.vx *= vmax / sp; this.vy *= vmax / sp; sp = vmax; }
+  this.speed = sp;
+  this.x += this.vx * dt; this.y += this.vy * dt;
+
+  /* walk off one edge and the whole body arrives on the other */
+  var wpx = wrapX(this.x), wpy = wrapY(this.y);
+  if (wpx !== this.x || wpy !== this.y) {
+    var jx = wpx - this.x, jy = wpy - this.y;
+    this.x = wpx; this.y = wpy;
+    for (i = 0; i < n; i++) {
+      p[i].x += jx; p[i].y += jy; p[i].px += jx; p[i].py += jy;
+    }
+    this.nuc.x += jx; this.nuc.y += jy;
+    this.lastStampX += jx; this.lastStampY += jy;
+  }
+
+  var bm = biomeAt(this.x, this.y);
+
+  if (this.fade > 0) {
+    /* dissolving: just shrink away */
+    this.r0 *= Math.pow(0.05, dt);
+  } else if (!this.frozen) {
+    /* Hunger. Standing still costs nothing, and neither does water -
+       you are carried. Thin air on the mountain costs a great deal. */
+    if (sp > 1 && !isWater(bm)) {
+      /* Flat ground barely costs anything - the meadow is for
+         wandering. Dry sand pulls the water out of you, the slope is
+         another matter entirely, and where the snow is actually
+         falling it is worse again. */
+      var cost = (bm === 1 ? 0.22 : 0.10)
+        + 9.6 * this.alt
+        + 7.9 * this.deep
+        + 15.8 * this.peak;
+      this.fuel = clamp(
+        this.fuel - sp * dt * DRAIN * cost / (0.5 + this.fuel), 0, FUEL_MAX);
+      if (this.fuel <= 0.0005) this.die();
+    }
+    var rWant = lerp(R_MIN, R_MAX, this.fuel / FUEL_MAX) * this.scale;
+    this.r0 += (rWant - this.r0) * (1 - Math.pow(0.35, dt));
+  }
+  this.bodyRot += this.spin * 3.2 * dt;
+
+  /* ---- membrane forces ---------------------------------------- */
+  var cx = this.x, cy = this.y, R = this.r0;
+
+  /* Well off screen the ring is carried along rigidly instead of
+     being solved. What comes back into view is exactly the shape
+     that left it, so nothing about the look changes. */
+  var lite = !this.player &&
+    (Math.abs(relX(cx, cam.x)) > W * 0.5 + 700 ||
+     Math.abs(relY(cy, cam.y)) > H * 0.5 + 700);
+  if (lite) {
+    var ldx = this.vx * dt, ldy = this.vy * dt;
+    for (i = 0; i < n; i++) {
+      q = p[i];
+      q.x += ldx; q.y += ldy; q.px += ldx; q.py += ldy;
+    }
+  } else {
+  var reach = s.mag * (0.34 + 0.52 * cyc) * terr;
+  var fc = Math.cos(this.front), fs = Math.sin(this.front);
+  var qv = this.quiver * QUIV;
+
+  for (i = 0; i < n; i++) {
+    q = p[i];
+    var dx = q.x - cx, dy = q.y - cy;
+    var d = Math.sqrt(dx * dx + dy * dy) || 0.0001;
+    var ux = dx / d, uy = dy / d;
+
+    /* how far this point sits from the direction of travel */
+    var c = ux * fc + uy * fs;
+    var fw = c > 0 ? c * c * c : 0;          /* leading arc  */
+    var bw = c < 0 ? c * c : 0;              /* trailing arc */
+
+    var tr = R * this.area * (1 + this.wob(i, t) + this.rip(i));
+    tr *= 1 + fw * reach * 0.92 - bw * s.mag * 0.17 * terr - this.tense * 0.05;
+
+    var ax = ux * (tr - d) * K_RAD;
+    var ay = uy * (tr - d) * K_RAD;
+
+    /* pseudopod: the leading arc is thrown forward, the rest follows */
+    var pf = fw * s.mag * (0.22 + 0.78 * cyc) * PSEUDO * terr;
+    ax += fc * pf; ay += fs * pf;
+
+    /* rotation: tangential drag on the whole membrane */
+    ax += -uy * this.spin * SPINF; ay += ux * this.spin * SPINF;
+
+    if (qv > 1) {
+      ax += Math.sin(t * 47.0 + i * 2.31 + this.ph) * qv;
+      ay += Math.cos(t * 53.0 + i * 1.77 + this.ph) * qv;
+    }
+    q.ax = ax; q.ay = ay;
+  }
+
+  /* ---- integrate ---------------------------------------------- */
+  var dt2 = dt * dt;
+  for (i = 0; i < n; i++) {
+    q = p[i];
+    var vx = (q.x - q.px) * DAMP, vy = (q.y - q.py) * DAMP;
+    q.px = q.x; q.py = q.y;
+    q.x += vx + q.ax * dt2;
+    q.y += vy + q.ay * dt2;
+  }
+
+  /* ---- constraints -------------------------------------------- */
+  var rest = TAU * R * this.area / n * 1.03;
+  for (var it = 0; it < ITER; it++) {
+    for (i = 0; i < n; i++) {
+      var a = p[i], b = p[(i + 1) % n];
+      var lx = b.x - a.x, ly = b.y - a.y;
+      var ld = Math.sqrt(lx * lx + ly * ly) || 0.0001;
+      var k = (ld - rest) / ld * 0.5 * LINK;
+      lx *= k; ly *= k;
+      a.x += lx; a.y += ly; b.x -= lx; b.y -= ly;
+    }
+    /* curvature relaxation, computed off-buffer so it stays symmetric */
+    for (i = 0; i < n; i++) {
+      var pa = p[(i - 1 + n) % n], pb = p[i], pc = p[(i + 1) % n];
+      this.sx[i] = ((pa.x + pc.x) * 0.5 - pb.x) * SMOOTH;
+      this.sy[i] = ((pa.y + pc.y) * 0.5 - pb.y) * SMOOTH;
+    }
+    for (i = 0; i < n; i++) { p[i].x += this.sx[i]; p[i].y += this.sy[i]; }
+  }
+
+  /* ---- volume conservation ------------------------------------ */
+  var A = 0, gx = 0, gy = 0;
+  for (i = 0; i < n; i++) {
+    var e1 = p[i], e2 = p[(i + 1) % n];
+    A += e1.x * e2.y - e2.x * e1.y;
+    gx += e1.x; gy += e1.y;
+  }
+  A = Math.abs(A) * 0.5; gx /= n; gy /= n;
+  var At = Math.PI * R * R * this.area * this.area;
+  var sc = clamp(Math.sqrt(At / Math.max(A, 1)), 0.90, 1.14);
+  sc = lerp(1, sc, AREA_K);
+  if (Math.abs(sc - 1) > 0.0004) {
+    for (i = 0; i < n; i++) {
+      q = p[i];
+      q.x = gx + (q.x - gx) * sc;
+      q.y = gy + (q.y - gy) * sc;
+    }
+  }
+
+  /* ---- keep the ring sane ------------------------------------- */
+  var mn = R * 0.30, mx2 = R * 2.5;
+  for (i = 0; i < n; i++) {
+    q = p[i];
+    var rx = q.x - cx, ry = q.y - cy;
+    var rd = Math.sqrt(rx * rx + ry * ry) || 0.0001;
+    if (rd < mn || rd > mx2) {
+      var nd = clamp(rd, mn, mx2);
+      q.x = cx + rx / rd * nd; q.y = cy + ry / rd * nd;
+    }
+  }
+  }
+
+  /* ---- the inner light lags, so a dash makes it swing ---------- */
+  var nu = this.nuc;
+  var nox = cx + Math.cos(t * 0.23 + this.ph) * R * 0.17;
+  var noy = cy + Math.sin(t * 0.31 + this.ph * 1.3) * R * 0.17;
+  nu.vx += (nox - nu.x) * 30 * dt; nu.vy += (noy - nu.y) * 30 * dt;
+  nu.vx *= Math.pow(0.028, dt); nu.vy *= Math.pow(0.028, dt);
+  nu.x += nu.vx * dt; nu.y += nu.vy * dt;
+  var ndx = nu.x - cx, ndy = nu.y - cy;
+  var nd2 = Math.sqrt(ndx * ndx + ndy * ndy);
+  var nlim = R * 0.34;
+  if (nd2 > nlim) { nu.x = cx + ndx / nd2 * nlim; nu.y = cy + ndy / nd2 * nlim; }
+
+  /* ---- the face ----------------------------------------------- */
+  var E = this.eye;
+  this.face = angLerp(this.face, this.front,
+    1 - Math.pow(s.mag > 0.05 ? 0.004 : 0.62, dt));
+  E.next -= dt;
+  if (E.next <= 0) { E.next = rnd(2.4, 7.0); E.blink = 1; }
+  if (E.blink > 0) E.blink = Math.max(0, E.blink - dt * 7.5);
+  E.lookT -= dt;
+  if (E.lookT <= 0) { E.lookT = rnd(1.2, 3.4); E.tx = rnd(-1, 1); E.ty = rnd(-0.8, 0.8); }
+  E.lx = lerp(E.lx, E.tx, 1 - Math.pow(0.05, dt));
+  E.ly = lerp(E.ly, E.ty, 1 - Math.pow(0.05, dt));
+  E.wide = lerp(E.wide, clamp(this.glow * 1.3, 0, 1), 1 - Math.pow(0.02, dt));
+
+  /* ---- marks left on the ground ------------------------------- */
+  var tdx = relX(this.x, this.lastStampX), tdy = relY(this.y, this.lastStampY);
+  if (tdx * tdx + tdy * tdy > 210) {
+    this.lastStampX = this.x; this.lastStampY = this.y;
+    if (!isWater(bm)) {
+      slime.push({
+        x: this.x, y: this.y, r: R * this.area * 0.92, life: 1,
+        c: bm === 2 ? C.trailSnow : (bm === 0 ? C.trailGrass : C.trailSand)
+      });
+      if (slime.length > 150) slime.shift();
+    }
+  }
+  this.wt += dt;
+  if (isWater(bm) && this.speed > 16 && this.wt > 0.26) {
+    this.wt = 0;
+    wrings.push({ x: this.x, y: this.y, r: R * this.area * 0.75, life: 1 });
+  }
+};
+
+/* ---- npc mind: everyone minds their own business --------------- */
+Amoeba.prototype.think = function (dt) {
+  var s = this.steer;
+
+  /* the one on the summit only stirs for a blossom */
+  if (this.frozen) {
+    if (this.wake < 1 || !this.food) {
+      s.mag = 0; s.spin = 0; s.quiver = 0; s.tense = 0;
+      return s;
+    }
+    var fx = relX(this.food.x, this.x), fy = relY(this.food.y, this.y);
+    var fd = Math.sqrt(fx * fx + fy * fy) || 1;
+    s.dx = fx / fd; s.dy = fy / fd; s.mag = 0.7;
+    return s;
+  }
+
+  /* someone arriving with a blossom heads for the middle of the view
+     until they have been noticed, then goes about their business */
+  if (this.tutor === 'carry' && !this.tutorIn) {
+    var ax2 = relX(cam.x, this.x), ay2 = relY(cam.y, this.y);
+    var ad2 = Math.sqrt(ax2 * ax2 + ay2 * ay2) || 1;
+    s.dx = ax2 / ad2; s.dy = ay2 / ad2; s.mag = 0.74;
+    s.spin = 0; s.quiver = 0; s.tense = 0;
+    return s;
+  }
+
+  /* whoever is carrying a blossom has somewhere to be */
+  if (this.tutor === 'togo' && this.tutorTo) {
+    var gx2 = relX(this.tutorTo.x, this.x), gy2 = relY(this.tutorTo.y, this.y);
+    var gd2 = Math.sqrt(gx2 * gx2 + gy2 * gy2) || 1;
+    s.dx = gx2 / gd2; s.dy = gy2 / gd2; s.mag = 0.9;
+    s.spin = 0; s.quiver = 0; s.tense = 0;
+    return s;
+  }
+  if (this.tutor === 'wait' || this.tutor === 'guard') {
+    s.mag = 0; s.spin = 0; s.quiver = 0; s.tense = 0;
+    return s;
+  }
+
+  this.timer -= dt;
+  if (this.timer <= 0) {
+    this.timer = rnd(1.6, 4.6);
+    var a = rnd(0, TAU);
+    this.wx = Math.cos(a); this.wy = Math.sin(a);
+    this.wm = Math.random() < 0.28 ? 0 : rnd(0.16, 0.52);
+    if (Math.random() < 0.12) this.pulse(0.7);
+    s.spin = Math.random() < 0.14 ? rnd(-0.6, 0.6) : 0;
+    this.food = null;
+    if (this.fuel < 0.55) {
+      var bd = 1500 * 1500;
+      for (var fi = 0; fi < flowers.length; fi++) {
+        var fl = flowers[fi];
+        if (fl.held || fl.grow < 0.6 || fl.plant > 0) continue;
+        var ddx = relX(fl.x, this.x), ddy = relY(fl.y, this.y);
+        var d2 = ddx * ddx + ddy * ddy;
+        if (d2 < bd) { bd = d2; this.food = fl; }
+      }
+      if (this.food) this.wm = rnd(0.44, 0.7);
+    }
+  }
+
+  if (this.food && !this.food.held) {
+    var tdx = relX(this.food.x, this.x), tdy = relY(this.food.y, this.y);
+    var td = Math.sqrt(tdx * tdx + tdy * tdy) || 1;
+    this.wx = tdx / td; this.wy = tdy / td;
+  } else { this.food = null; }
+  var gx = this.wx * this.wm, gy = this.wy * this.wm;
+  var gm = Math.sqrt(gx * gx + gy * gy);
+  if (gm > 0.02) { s.dx = gx / gm; s.dy = gy / gm; }
+  s.mag = clamp(gm, 0, 0.62);
+  s.spin = lerp(s.spin, 0, 1 - Math.pow(0.55, dt));
+  s.quiver = lerp(s.quiver, 0, 1 - Math.pow(0.3, dt));
+  s.tense = lerp(s.tense, 0, 1 - Math.pow(0.4, dt));
+  return s;
+};
+
+/* someone pulsed nearby - answer without words, without following */
+Amoeba.prototype.hear = function () {
+  if (this.frozen) return;
+  this.ripples.push({ k: 2, amp: 0.055, phase: 0, sp: 7, decay: 0.05 });
+  this.glow = Math.min(1, this.glow + 0.45);
+  this.eye.blink = 1;
+  if (this.mood === 'playful' && Math.random() < 0.7) {
+    var self = this;
+    setTimeout(function () { self.pulse(0.75); }, 190 + Math.random() * 340);
+  } else if (this.mood === 'shy') {
+    this.steer.quiver = 0.7;
+  }
+};
+
+/* ==================================================================
+   8. who lives here
+   ================================================================== */
+function grassNear(px, py) {
+  px = wrapX(px); py = wrapY(py);
+  if (biomeAt(px, py) === 0) return { x: px, y: py };
+  for (var r = 160; r < 9000; r += 160) {
+    for (var k = 0; k < 16; k++) {
+      var a = rnd(0, TAU);
+      var x = wrapX(px + Math.cos(a) * r), y = wrapY(py + Math.sin(a) * r);
+      if (biomeAt(x, y) === 0) return { x: x, y: y };
+    }
+  }
+  return { x: px, y: py };
+}
+
+/* out past the lake, with the mountain standing behind it */
+var startDir = Math.atan2(LAKE.y - MT.y, LAKE.x - MT.x);
+var START = grassNear(
+  clamp(LAKE.x + Math.cos(startDir) * 2100, 400, WORLD.w - 400),
+  clamp(LAKE.y + Math.sin(startDir) * 2100, 400, WORLD.h - 400));
+var player = new Amoeba({
+  x: START.x, y: START.y, n: 66, hue: 168, player: true, fuel: 0.62
+});
+
+/* the one at the top of the mountain, grey and quite still */
+var sleeper = new Amoeba({
+  x: MT.x, y: MT.y, n: 58, hue: 168, fuel: 0.5,
+  frozen: true, slow: 0.80, mood: 'sleep'
+});
+/* it faces up the screen, so its shut eyes read the right way round */
+sleeper.front = -Math.PI / 2;
+sleeper.face = -Math.PI / 2;
+
+var MOODS = ['playful', 'drift', 'shy', 'drift', 'playful', 'drift', 'shy'];
+var HUES = [286, 26, 46, 202, 330, 120, 258];
+var cells = [player, sleeper];
+for (var ci = 0; ci < 7; ci++) {
+  var g0 = grassNear(rnd(600, WORLD.w - 600), rnd(600, WORLD.h - 600));
+  cells.push(new Amoeba({
+    x: g0.x, y: g0.y, n: 54, scale: rnd(0.74, 1.02), fuel: rnd(0.45, 0.9),
+    hue: HUES[ci], mood: MOODS[ci]
+  }));
+}
+
+/* a handful within reach, so the first minutes are survivable */
+for (var sf = 0; sf < 4; sf++) {
+  var sp0 = landSpot(START.x, START.y, 500, 1700);
+  if (sp0) flowers.push(makeFlower(sp0.x, sp0.y));
+}
+
+var pollen = [];
+for (var pi = 0; pi < 80; pi++) {
+  pollen.push({
+    x: START.x + rnd(-900, 900), y: START.y + rnd(-600, 600),
+    ph: rnd(0, TAU), sp: rnd(0.25, 0.8),
+    r: rnd(1.4, 3.2), a: rnd(0.35, 0.85), drift: rnd(-9, 9)
+  });
+}
+
+/* ==================================================================
+   9. bumping into each other
+   ================================================================== */
+function squishAgainst(a, b, ox2, oy2) {
+  var R = b.r0 * b.area * 0.99;
+  var bx = a.x + (ox2 || 0), by = a.y + (oy2 || 0);
+  for (var i = 0; i < a.n; i++) {
+    var q = a.pts[i];
+    var dx = q.x - bx, dy = q.y - by;
+    var d = Math.sqrt(dx * dx + dy * dy);
+    if (d < R && d > 0.0001) {
+      var k = (R - d) * 0.55;
+      q.x += dx / d * k; q.y += dy / d * k;
+    }
+  }
+}
+
+function collide(dt) {
+  for (var i = 0; i < cells.length; i++) {
+    for (var j = i + 1; j < cells.length; j++) {
+      var a = cells[i], b = cells[j];
+      if (a.gone || b.gone || a.fade > 0 || b.fade > 0) continue;
+      var dx = relX(b.x, a.x), dy = relY(b.y, a.y);
+      var d = Math.sqrt(dx * dx + dy * dy) || 0.0001;
+      var rr = (a.r0 * a.area + b.r0 * b.area) * 0.94;
+      if (d >= rr) continue;
+      /* you are the heavy one, and the sleeper does not budge at all */
+      var wa = a.frozen ? 0 : (a.player ? 0.3 : 1);
+      var wb = b.frozen ? 0 : (b.player ? 0.3 : 1);
+      var ux = dx / d, uy = dy / d, push = (rr - d) * 0.16;
+      a.x -= ux * push * wa; a.y -= uy * push * wa;
+      b.x += ux * push * wb; b.y += uy * push * wb;
+      squishAgainst(a, b, -dx, -dy); squishAgainst(b, a, dx, dy);
+      var gl = clamp((rr - d) / rr * 2.0, 0, 0.5);
+      a.glow = Math.max(a.glow, gl); b.glow = Math.max(b.glow, gl);
+      if (Math.random() < 5 * dt) {
+        sparks.push({
+          x: a.x + ux * (d * 0.5), y: a.y + uy * (d * 0.5),
+          vx: rnd(-26, 26), vy: rnd(-26, 26),
+          life: 1, decay: 1.4, r: rnd(1.2, 2.6), hue: (a.hue + b.hue) / 2
+        });
+      }
+    }
+  }
+}
+
+/* ==================================================================
+   10. the summit
+   ================================================================== */
+var wakeRung = false;
+function stepSummit(dt) {
+  if (GAME.state === 'clear' || GAME.state === 'credits') return;
+  var near = null, bd = 150 * 150, i;
+  for (i = 0; i < flowers.length; i++) {
+    var fl = flowers[i];
+    if (fl.held || fl.grow < 0.5) continue;
+    var dx = relX(fl.x, sleeper.x), dy = relY(fl.y, sleeper.y);
+    var d2 = dx * dx + dy * dy;
+    if (d2 < bd) { bd = d2; near = fl; }
+  }
+  if (near) {
+    sleeper.food = near;
+    if (sleeper.wake < 1) {
+      if (!wakeRung) { wakeRung = true; if (audible(sleeper.x, sleeper.y)) AU.sfx('wake'); }
+      sleeper.wake = Math.min(1, sleeper.wake + dt * 0.30);
+      if (Math.random() < dt * 2.4) {
+        sleeper.ripples.push({ k: 2, amp: 0.028, phase: 0, sp: 6, decay: 0.06 });
+      }
+    }
+  } else {
+    sleeper.food = null;
+    if (sleeper.wake < 1) {
+      sleeper.wake = Math.max(0, sleeper.wake - dt * 0.12);
+      if (sleeper.wake <= 0) wakeRung = false;
+    }
+  }
+}
+
+/* Until the player has grown a patch of their own a couple of times,
+   somebody else quietly shows them how: they turn up carrying a
+   blossom, walk it to the water, and wait to plant it until the
+   player is close enough to watch. */
+/* shift a whole body somewhere else, quietly */
+function moveBody(b, x, y) {
+  var jx = relX(x, b.x), jy = relY(y, b.y);
+  b.x += jx; b.y += jy;
+  for (var i = 0; i < b.n; i++) {
+    b.pts[i].x += jx; b.pts[i].y += jy;
+    b.pts[i].px += jx; b.pts[i].py += jy;
+  }
+  b.nuc.x += jx; b.nuc.y += jy;
+  b.lastStampX = b.x; b.lastStampY = b.y;
+  b.vx = 0; b.vy = 0;
+}
+
+/* Send someone in from just beyond the edge of the view, carrying a
+   blossom. They walk in on their own; whether they are followed for
+   long enough is entirely up to the player. */
+var TUTOR_MAX = 3;
+
+function spawnTutor() {
+  var i, pick = null;
+
+  /* only ever a few carrying blossoms about the world at one time */
+  var busy = 0;
+  for (i = 1; i < cells.length; i++) if (cells[i].tutor) busy++;
+  while (busy >= TUTOR_MAX) {
+    var oldG = null;
+    for (i = 1; i < cells.length; i++) {
+      var gz = cells[i];
+      if (gz.tutor !== 'guard') continue;
+      if (!oldG || gz.tutorT > oldG.tutorT) oldG = gz;
+    }
+    if (!oldG) return;
+    releaseTutor(oldG);
+    busy--;
+  }
+  for (i = 1; i < cells.length; i++) {
+    var c = cells[i];
+    if (c.frozen || c.tutor || c.gone || c.fade > 0) continue;
+    if (onScreen(c, -260)) continue;      /* never vanish in plain sight */
+    pick = c; break;
+  }
+  if (!pick) {
+    /* everyone is on guard duty: free whoever has stood longest */
+    var oldest = null;
+    for (i = 1; i < cells.length; i++) {
+      var gg = cells[i];
+      if (gg.tutor !== 'guard') continue;
+      if (!oldest || gg.tutorT > oldest.tutorT) oldest = gg;
+    }
+    if (!oldest) return;
+    releaseTutor(oldest);
+    if (onScreen(oldest, -260)) return;   /* let them wander off first */
+    pick = oldest;
+  }
+
+  var spot = null, span = Math.max(W, H, 900);
+  for (i = 0; i < 60; i++) {
+    var a = rnd(0, TAU), rad = span * rnd(0.62, 0.88);
+    var px = wrapX(cam.x + Math.cos(a) * rad);
+    var py = wrapY(cam.y + Math.sin(a) * rad);
+    if (Math.abs(relX(px, cam.x)) < W * 0.5 + 70 &&
+        Math.abs(relY(py, cam.y)) < H * 0.5 + 70) continue;
+    var bm2 = biomeAt(px, py);
+    if (bm2 === 4 || bm2 === 2) continue;   /* not deep sea, not bare rock */
+    if (!nearestWater(px, py)) continue;
+    spot = { x: px, y: py };
+    break;
+  }
+  if (!spot) return;
+
+  moveBody(pick, spot.x, spot.y);
+  pick.fuel = Math.max(pick.fuel, 0.95);
+  pick.food = null;
+  var fl = makeFlower(pick.x, pick.y);
+  fl.held = true;
+  flowers.push(fl);
+  pick.tutor = 'carry'; pick.tutorF = fl; pick.tutorTo = null;
+  pick.tutorIn = false; pick.seen = 0; pick.tutorT = 0;
+}
+
+function releaseTutor(b) {
+  b.tutor = null; b.tutorF = null; b.tutorTo = null;
+  b.tutorIn = false; b.seen = 0; b.tutorT = 0;
+}
+
+function endTutor(b, done) {
+  if (b.tutorF && !done) b.tutorF.held = false;
+  releaseTutor(b);
+  GAME.tutorCool = done ? 30 : 2;
+}
+
+function stepTutor(dt) {
+  if (GAME.state !== 'play' || player.gone) return;
+  var i, b, act = null;
+
+  /* anyone standing over a blossom they planted keeps standing there
+     until that blossom is gone */
+  for (i = 1; i < cells.length; i++) {
+    var gd = cells[i];
+    if (gd.tutor !== 'guard') continue;
+    gd.tutorT += dt;
+    if (!gd.tutorF || flowers.indexOf(gd.tutorF) < 0 || GAME.plants > 2) {
+      releaseTutor(gd);
+      if (GAME.tutorCool < 30) GAME.tutorCool = 30;
+    }
+  }
+
+  for (i = 1; i < cells.length; i++) {
+    if (cells[i].tutor && cells[i].tutor !== 'guard') { act = cells[i]; break; }
+  }
+
+  if (!act) {
+    GAME.tutorCool -= dt;
+    if (GAME.plants > 2 || GAME.tutorCool > 0) return;
+    spawnTutor();
+    return;
+  }
+
+  if (act.gone || act.fade > 0) { endTutor(act, false); return; }
+
+  /* carried out at arm's length, well clear of the body - held any
+     closer and it reads as if they were eating it */
+  if (act.tutorF.held) {
+    var arm = act.r0 * act.area + 48;
+    act.tutorF.x = wrapX(act.x + Math.cos(act.face) * arm);
+    act.tutorF.y = wrapY(act.y + Math.sin(act.face) * arm);
+  }
+
+  var vis = onScreen(act, 40);
+
+  if (act.tutor === 'carry') {
+    if (vis) { act.seen += dt; act.tutorT = 0; act.tutorIn = true; }
+    else {
+      act.tutorT += dt;
+      if (act.tutorT > 4) act.seen = 0;
+      /* out of sight for half a minute: someone else will try instead */
+      if (act.tutorT > 30) { endTutor(act, false); return; }
+    }
+    if (act.seen >= 5) {
+      act.tutorTo = nearestWater(act.x, act.y);
+      if (!act.tutorTo) { endTutor(act, false); return; }
+      act.tutor = 'togo'; act.tutorT = 0;
+    }
+    return;
+  }
+
+  if (act.tutor === 'togo') {
+    act.tutorT += dt;
+    if (nearWater(act.x, act.y, 220) || act.tutorT > 75) {
+      act.tutor = 'wait'; act.tutorT = 0;
+    }
+    return;
+  }
+
+  /* it will not plant until you have caught up and can see it */
+  act.tutorT += dt;
+  if ((vis && act.tutorT > 0.9) || act.tutorT > 60) {
+    var fl2 = act.tutorF;
+    fl2.held = false;
+    fl2.gen = 0;
+    if (nearWater(fl2.x, fl2.y)) {
+      fl2.plant = SPLIT;
+      wrings.push({ x: fl2.x, y: fl2.y, r: 8, life: 1 });
+      if (audible(fl2.x, fl2.y)) AU.sfx('plant');
+    }
+    act.pulse(0.8);
+    /* and then they stand with it for as long as it is there */
+    act.tutor = 'guard';
+    act.tutorT = 0;
+    act.food = null;
+    act.fuel = Math.max(act.fuel, 0.8);
+  }
+}
+
+function endGame() {
+  if (GAME.state === 'clear' || GAME.state === 'credits') return;
+  overEl.classList.remove('show');
+  GAME.state = 'clear'; GAME.t = 0;
+  AU.sfx('clear');
+
+  /* the one that was sleeping has its colour back */
+  sleeper.frozen = false; sleeper.wake = 1; sleeper.slow = 1;
+  sleeper.fuel = Math.max(sleeper.fuel, 0.9);
+  sleeper.pulse(1.2);
+
+  /* and whoever carried the blossom up here takes its place */
+  player.frozen = true; player.wake = 1; player.slow = 0;
+  player.food = null;
+  IN.holding = null; IN.down = false; IN.mag = 0;
+}
+
+/* ==================================================================
+   11. everything else that moves
+   ================================================================== */
+function stepAmbient(dt, t) {
+  var i, j;
+  for (i = rings.length - 1; i >= 0; i--) {
+    var r = rings[i];
+    r.r += 260 * dt;
+    r.life -= dt * 0.5;
+    for (j = 0; j < cells.length; j++) {
+      var b = cells[j];
+      if (b === r.src || b.gone || b.fade > 0 || r.hit.indexOf(b) >= 0) continue;
+      var rdx = relX(b.x, r.x), rdy = relY(b.y, r.y);
+      var d = Math.sqrt(rdx * rdx + rdy * rdy);
+      if (Math.abs(d - r.r) < b.r0 * 0.9) { r.hit.push(b); b.hear(); }
+    }
+    if (r.life <= 0 || r.r > r.max) rings.splice(i, 1);
+  }
+  for (i = wrings.length - 1; i >= 0; i--) {
+    wrings[i].r += 62 * dt;
+    wrings[i].life -= dt * 0.85;
+    if (wrings[i].life <= 0) wrings.splice(i, 1);
+  }
+  for (i = sparks.length - 1; i >= 0; i--) {
+    var s = sparks[i];
+    s.x += s.vx * dt; s.y += s.vy * dt;
+    s.vx *= Math.pow(0.06, dt); s.vy *= Math.pow(0.06, dt);
+    s.life -= dt * s.decay;
+    if (s.life <= 0) sparks.splice(i, 1);
+  }
+  for (i = slime.length - 1; i >= 0; i--) {
+    slime[i].life -= dt * 0.14;
+    if (slime[i].life <= 0) slime.splice(i, 1);
+  }
+
+  /* blossoms open, split, and get swallowed. They come back on their
+     own only very rarely - mostly you have to plant them. */
+  flowerTimer -= dt;
+  if (flowerTimer <= 0) {
+    flowerTimer = rnd(26, 46);
+    if (flowers.length < NAT_MAX) sowFlower(true);
+  }
+  for (i = flowers.length - 1; i >= 0; i--) {
+    var fw = flowers[i];
+    if (fw.grow < 1) fw.grow = Math.min(1, fw.grow + dt * 0.8);
+    if (fw.plant <= 0 || fw.held) continue;
+    fw.plant -= dt;
+    if (fw.plant > 0) continue;
+    /* rooted by the water: one becomes three */
+    fw.plant = 0;
+    if (fw.mine) GAME.plants++;
+    for (j = 0; j < 2 && flowers.length < FLOWER_MAX; j++) {
+      var spot = shoreSpot(fw.x, fw.y, 60, 165);
+      if (!spot) continue;
+      var nf = makeFlower(spot.x, spot.y);
+      nf.grow = 0;
+      /* a patch by the water keeps spreading on its own, which is the
+         only way to gather the fifty a climb needs */
+      /* a patch spreads for three generations and then settles, so
+         one planting is a bounded harvest and never a runaway */
+      nf.gen = fw.gen + 1;
+      if (nf.gen < 3 && flowers.length < 240 && nearWater(nf.x, nf.y)) nf.plant = SPLIT;
+      flowers.push(nf);
+    }
+    if (audible(fw.x, fw.y)) AU.sfx('split');
+    for (j = 0; j < 16; j++) {
+      var ab = rnd(0, TAU), vb = rnd(22, 78);
+      sparks.push({
+        x: fw.x, y: fw.y, vx: Math.cos(ab) * vb, vy: Math.sin(ab) * vb,
+        life: 1, decay: 1.2, r: rnd(1.1, 2.5), hue: 60, col: fw.c
+      });
+    }
+    wrings.push({ x: fw.x, y: fw.y, r: 10, life: 1 });
+  }
+
+  /* nobody moves far enough in three steps to skip past a blossom */
+  eatTick = (eatTick + 1) % 3;
+  for (i = 0; eatTick === 0 && i < cells.length; i++) {
+    var cc = cells[i];
+    if (cc.gone || cc.fade > 0) continue;
+    if (cc.frozen && cc.wake < 1) continue;
+    var bite = cc.r0 * cc.area * 0.78;
+    for (j = flowers.length - 1; j >= 0; j--) {
+      var fl2 = flowers[j];
+      /* a blossom taking root is left alone by everyone, or the
+         lesson gets swallowed before it lands */
+      /* only a blossom actually taking root - one wearing a ring -
+         is left alone; anything else is food the moment it opens */
+      if (fl2.held || fl2.grow < 0.55 || fl2.plant > 0) continue;
+      var fdx = relX(fl2.x, cc.x), fdy = relY(fl2.y, cc.y);
+      if (fdx * fdx + fdy * fdy < bite * bite) {
+        cc.eat(fl2);
+        flowers.splice(j, 1);
+        if (cc === sleeper) endGame();
+      }
+    }
+  }
+
+  /* pollen drifts, and is quietly recycled around the camera */
+  for (i = 0; i < pollen.length; i++) {
+    var p = pollen[i];
+    p.x += (p.drift + Math.sin(t * p.sp + p.ph) * 7) * dt;
+    p.y += (Math.cos(t * p.sp * 0.7 + p.ph) * 6 - 5) * dt;
+    p.x = wrapX(p.x); p.y = wrapY(p.y);
+    if (relX(p.x, cam.x) < -980) p.x = wrapX(p.x + 1960);
+    if (relX(p.x, cam.x) > 980) p.x = wrapX(p.x - 1960);
+    if (relY(p.y, cam.y) < -680) p.y = wrapY(p.y + 1360);
+    if (relY(p.y, cam.y) > 680) p.y = wrapY(p.y - 1360);
+  }
+}
+
+/* ==================================================================
+   12. drawing
+   ================================================================== */
+function blobPath(p) {
+  var n = p.length, path = new Path2D();
+  path.moveTo(p[0].x, p[0].y);
+  for (var i = 0; i < n; i++) {
+    var p0 = p[(i - 1 + n) % n], p1 = p[i], p2 = p[(i + 1) % n], p3 = p[(i + 2) % n];
+    path.bezierCurveTo(
+      p1.x + (p2.x - p0.x) / 6, p1.y + (p2.y - p0.y) / 6,
+      p2.x - (p3.x - p1.x) / 6, p2.y - (p3.y - p1.y) / 6,
+      p2.x, p2.y
+    );
+  }
+  path.closePath();
+  return path;
+}
+
+function view() {
+  return { x0: cam.x - W / 2, y0: cam.y - H / 2, x1: cam.x + W / 2, y1: cam.y + H / 2 };
+}
+
+function drawGround() {
+  tileTick++;
+  ctx.fillStyle = C.grass;
+  ctx.fillRect(0, 0, W, H);
+  var v = view();
+  var i0 = Math.floor(v.x0 / CHUNK), i1 = Math.floor(v.x1 / CHUNK);
+  var j0 = Math.floor(v.y0 / CHUNK), j1 = Math.floor(v.y1 / CHUNK);
+  var CW = WORLD.w / CHUNK, CH = WORLD.h / CHUNK;
+  var budget = 1;
+  ctx.save();
+  ctx.translate(W / 2 - cam.x, H / 2 - cam.y);
+  for (var i = i0; i <= i1; i++) {
+    for (var j = j0; j <= j1; j++) {
+      /* the tile index wraps, the place it is painted does not */
+      var mi = ((i % CW) + CW) % CW, mj = ((j % CH) + CH) % CH;
+      var key = mi + ',' + mj;
+      var t = tiles[key];
+      if (t) t.u = tileTick;
+      else if (budget > 0) { budget--; t = getTile(mi, mj); }
+      else { queueTile(mi, mj); continue; }
+      /* one pixel of overlap, so a fractional camera cannot open a
+         hairline seam between neighbouring tiles */
+      ctx.drawImage(t.c, PAD - 1, PAD - 1, CHUNK + 2, CHUNK + 2,
+        i * CHUNK - 1, j * CHUNK - 1, CHUNK + 2, CHUNK + 2);
+    }
+  }
+  ctx.restore();
+  /* the ring just outside the view is queued for the gaps between
+     frames, so walking into new ground never shows bare colour */
+  for (var pi = i0 - 1; pi <= i1 + 1; pi++) {
+    for (var pj = j0 - 1; pj <= j1 + 1; pj++) {
+      if (pi >= i0 && pi <= i1 && pj >= j0 && pj <= j1) continue;
+      queueTile(((pi % CW) + CW) % CW, ((pj % CH) + CH) % CH);
+    }
+  }
+}
+
+function drawTrails() {
+  var i, v = view();
+  for (i = 0; i < slime.length; i++) {
+    var s = slime[i];
+    var sx2 = s.x + offX(s.x), sy2 = s.y + offY(s.y);
+    if (sx2 < v.x0 - s.r || sx2 > v.x1 + s.r) continue;
+    if (sy2 < v.y0 - s.r || sy2 > v.y1 + s.r) continue;
+    var g = ctx.createRadialGradient(sx2, sy2, 0, sx2, sy2, s.r);
+    g.addColorStop(0, s.c);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalAlpha = s.life * s.life * 0.9;
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(sx2, sy2, s.r, 0, TAU); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  for (i = 0; i < wrings.length; i++) {
+    var w = wrings[i];
+    var wx2 = w.x + offX(w.x), wy2 = w.y + offY(w.y);
+    if (wx2 < v.x0 - w.r || wx2 > v.x1 + w.r) continue;
+    if (wy2 < v.y0 - w.r || wy2 > v.y1 + w.r) continue;
+    ctx.globalAlpha = clamp(w.life, 0, 1) * 0.55;
+    ctx.strokeStyle = C.ripple;
+    ctx.lineWidth = 1.6 + w.life * 1.6;
+    ctx.beginPath();
+    ctx.arc(wx2, wy2, w.r, 0, TAU);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* grass and glitter are generated straight from the grid, so they
+   cost nothing to store across a world this size */
+var scratch = [];
+/* What kind of ground a given grid point sits on can never change, so
+   it is worked out once and remembered. This is by far the hottest
+   thing in the frame otherwise. */
+var gCache = [new Map(), new Map(), new Map()];
+function gather(G, want, pad, ci) {
+  var v = view();
+  scratch.length = 0;
+  var i0 = Math.floor((v.x0 - pad) / G), i1 = Math.ceil((v.x1 + pad) / G);
+  var j0 = Math.floor((v.y0 - pad) / G), j1 = Math.ceil((v.y1 + pad) / G);
+  if ((i1 - i0) * (j1 - j0) > 2600) return scratch;
+  var mem = gCache[ci];
+  if (mem.size > 40000) mem.clear();
+  for (var i = i0; i <= i1; i++) {
+    for (var j = j0; j <= j1; j++) {
+      var a = hash2(i, j), b = hash2(i + 7717, j - 3313);
+      var x = i * G + a * G, y = j * G + b * G;
+      var key = i * 262144 + j;
+      var hit = mem.get(key);
+      if (hit === undefined) { hit = want(x, y) ? 1 : 0; mem.set(key, hit); }
+      if (hit === 1) scratch.push(x, y, a, b);
+    }
+  }
+  return scratch;
+}
+
+function isGrass(x, y) { return biomeAt(wrapX(x), wrapY(y)) === 0; }
+function isWet(x, y) { return biomeAt(wrapX(x), wrapY(y)) >= 3; }
+function isSnow(x, y) { return mountH(wrapX(x), wrapY(y)) > 0.72; }
+
+function drawBlades(t) {
+  var a = gather(94, isGrass, 30, 0);
+  ctx.lineCap = 'round';
+  for (var pass = 0; pass < 2; pass++) {
+    ctx.beginPath();
+    for (var i = 0; i < a.length; i += 4) {
+      if ((a[i + 2] < 0.5) !== (pass === 0)) continue;
+      var x = a[i], y = a[i + 1], h = 9 + a[i + 3] * 10;
+      var sw = Math.sin(t * 1.25 + a[i + 3] * 9 + x * 0.005) * 3.8
+             + Math.sin(t * 2.6 + a[i + 2] * 9) * 1.2;
+      ctx.moveTo(x, y);
+      ctx.quadraticCurveTo(x + sw * 0.35, y - h * 0.55, x + sw, y - h);
+    }
+    ctx.strokeStyle = pass ? 'rgba(126,192,88,.60)' : 'rgba(98,160,66,.42)';
+    ctx.lineWidth = pass ? 1.7 : 2.3;
+    ctx.stroke();
+  }
+}
+
+function drawGlints(t) {
+  var a = gather(74, isWet, 10, 1), i, k;
+  ctx.fillStyle = C.sparkle;
+  for (i = 0; i < a.length; i += 4) {
+    k = Math.sin(t * (1.1 + a[i + 2]) + a[i + 3] * 9);
+    if (k <= 0.6) continue;
+    k = (k - 0.6) / 0.4;
+    ctx.globalAlpha = k * 0.9;
+    ctx.beginPath();
+    ctx.arc(a[i], a[i + 1], (0.9 + a[i + 3] * 1.4) * (0.5 + k * 0.5), 0, TAU);
+    ctx.fill();
+  }
+  /* no point looking for snow when the mountain is nowhere near */
+  var mdx = relX(MT.x, cam.x), mdy = relY(MT.y, cam.y);
+  var reach = MT.rMax + W + H;
+  if (mdx * mdx + mdy * mdy < reach * reach) {
+    a = gather(88, isSnow, 10, 2);
+    for (i = 0; i < a.length; i += 4) {
+      k = Math.sin(t * (1.6 + a[i + 3] * 1.4) + a[i + 2] * 11);
+      if (k <= 0.86) continue;
+      ctx.globalAlpha = (k - 0.86) / 0.14 * 0.95;
+      ctx.beginPath();
+      ctx.arc(a[i], a[i + 1], 1.1 + a[i + 2] * 1.5, 0, TAU);
+      ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawFlower(fl, t, lifted) {
+  var g = fl.grow;
+  if (g <= 0.01) return;
+  ctx.save();
+  ctx.translate(offX(fl.x), offY(fl.y));
+  var r = fl.r * (0.25 + 0.75 * g) * (lifted ? 1.28 : 1);
+  var sway = lifted ? 0 : Math.sin(t * 1.1 + fl.ph) * 1.5;
+  var cxp = fl.x + sway, cyp = fl.y - (lifted ? 11 : 0);
+
+  if (lifted) {
+    ctx.globalAlpha = 0.22;
+    ctx.fillStyle = C.shadow;
+    ctx.beginPath(); ctx.ellipse(fl.x, fl.y + 4, r * 0.85, r * 0.5, 0, 0, TAU); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  var hg = ctx.createRadialGradient(cxp, cyp, 0, cxp, cyp, r * 2.2);
+  hg.addColorStop(0, 'rgba(255,255,255,.40)');
+  hg.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = hg;
+  ctx.beginPath(); ctx.arc(cxp, cyp, r * 2.2, 0, TAU); ctx.fill();
+
+  ctx.fillStyle = fl.c;
+  for (var k = 0; k < fl.petals; k++) {
+    var a = fl.rot + k / fl.petals * TAU + Math.sin(t * 0.7 + fl.ph) * 0.06;
+    ctx.beginPath();
+    ctx.ellipse(cxp + Math.cos(a) * r * 0.58, cyp + Math.sin(a) * r * 0.58,
+      r * 0.46, r * 0.38, a, 0, TAU);
+    ctx.fill();
+  }
+  ctx.fillStyle = fl.core;
+  ctx.beginPath(); ctx.arc(cxp, cyp, r * 0.33, 0, TAU); ctx.fill();
+
+  if (fl.plant > 0) {
+    var pk = 1 - fl.plant / SPLIT;
+    var rr = r * 1.7 + 4;
+    ctx.strokeStyle = 'rgba(255,255,255,.34)';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.arc(cxp, cyp, rr, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.92)';
+    ctx.beginPath();
+    ctx.arc(cxp, cyp, rr, -Math.PI / 2, -Math.PI / 2 + TAU * pk);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawFlowers(t) {
+  var v = view();
+  for (var i = 0; i < flowers.length; i++) {
+    var fl = flowers[i];
+    if (fl.held) continue;
+    var fx2 = fl.x + offX(fl.x), fy2 = fl.y + offY(fl.y);
+    if (fx2 < v.x0 - 40 || fx2 > v.x1 + 40 || fy2 < v.y0 - 40 || fy2 > v.y1 + 40) continue;
+    drawFlower(fl, t, false);
+  }
+}
+
+function drawPollen() {
+  var v = view();
+  for (var i = 0; i < pollen.length; i++) {
+    var p = pollen[i];
+    var px2 = p.x + offX(p.x), py2 = p.y + offY(p.y);
+    if (px2 < v.x0 - 20 || px2 > v.x1 + 20 || py2 < v.y0 - 20 || py2 > v.y1 + 20) continue;
+    var g = ctx.createRadialGradient(px2, py2, 0, px2, py2, p.r * 3);
+    g.addColorStop(0, 'rgba(255,250,214,' + (p.a * 0.85) + ')');
+    g.addColorStop(0.35, 'rgba(255,246,196,' + (p.a * 0.30) + ')');
+    g.addColorStop(1, 'rgba(255,246,196,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(px2, py2, p.r * 3, 0, TAU); ctx.fill();
+  }
+}
+
+function drawRings() {
+  for (var i = 0; i < rings.length; i++) {
+    var r = rings[i];
+    var k = clamp(r.r / r.max, 0, 1);
+    var a = clamp(r.life, 0, 1) * (1 - k) * (1 - k);
+    if (a <= 0.002) continue;
+    var rx2 = r.x + offX(r.x), ry2 = r.y + offY(r.y);
+    ctx.strokeStyle = hsla(r.hue, 70, 72, a * 0.72);
+    ctx.lineWidth = 1.5 + 6 * (1 - k);
+    ctx.beginPath(); ctx.arc(rx2, ry2, r.r, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,' + (a * 0.32) + ')';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(rx2, ry2, r.r * 0.87, 0, TAU); ctx.stroke();
+  }
+}
+
+function drawSparks() {
+  var v = view();
+  for (var i = 0; i < sparks.length; i++) {
+    var s = sparks[i];
+    var sx3 = s.x + offX(s.x), sy3 = s.y + offY(s.y);
+    if (sx3 < v.x0 - 8 || sx3 > v.x1 + 8 || sy3 < v.y0 - 8 || sy3 > v.y1 + 8) continue;
+    var a = clamp(s.life, 0, 1);
+    ctx.globalAlpha = a * 0.85;
+    ctx.fillStyle = s.col || hsla(s.hue, 78, 82, 1);
+    ctx.beginPath();
+    ctx.arc(sx3, sy3, s.r * (0.35 + a * 0.65), 0, TAU);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function cellAlpha(b) {
+  return b.fade > 0 ? Math.pow(1 - b.fade, 0.75) : 1;
+}
+
+/* 1 is a healthy body, 0 is the grey of the one on the summit. The
+   colour drains out over the last couple of thousand steps of fuel,
+   which is the only warning you get. */
+function vitality(b) {
+  if (b.frozen) return b.wake;
+  return clamp((b.fuel - 0.06) / 0.29, 0, 1);
+}
+
+/* ---- the face: two dots, and everything they can say ------------ */
+function drawFace(b, t) {
+  var R = b.r0 * b.area, cx = b.x, cy = b.y, E = b.eye;
+  var frost = vitality(b);
+  var h = lerp(212, b.hue, frost);
+  var fa = b.face, fx = Math.cos(fa), fy = Math.sin(fa);
+  var px = -fy, py = fx;
+  var fwd = R * 0.29, sep = R * 0.265;
+
+  var jit = b.quiver * 2.2;
+  var jx = Math.sin(t * 46 + b.ph) * jit, jy = Math.cos(t * 51 + b.ph) * jit;
+  var ox = px * (E.lx * R * 0.05) + fx * (E.ly * R * 0.04) + jx;
+  var oy = py * (E.lx * R * 0.05) + fy * (E.ly * R * 0.04) + jy;
+
+  var e1x = cx + fx * fwd + px * sep + ox, e1y = cy + fy * fwd + py * sep + oy;
+  var e2x = cx + fx * fwd - px * sep + ox, e2y = cy + fy * fwd - py * sep + oy;
+
+  var A = cellAlpha(b);
+  var bl = R * 0.17;
+  ctx.globalAlpha = (0.58 + b.glow * 0.25) * A * (0.32 + 0.68 * frost);
+  for (var s = -1; s <= 1; s += 2) {
+    var bx = cx + fx * (R * 0.10) + px * (sep * 1.72 * s);
+    var by = cy + fy * (R * 0.10) + py * (sep * 1.72 * s);
+    var bgr = ctx.createRadialGradient(bx, by, 0, bx, by, bl);
+    bgr.addColorStop(0, 'rgba(246,142,175,.92)');
+    bgr.addColorStop(1, 'rgba(246,142,175,0)');
+    ctx.fillStyle = bgr;
+    ctx.beginPath(); ctx.arc(bx, by, bl, 0, TAU); ctx.fill();
+  }
+  ctx.globalAlpha = A;
+
+  var ink = hsla(h - 8, 36 * frost + 4, 24, 0.90);
+  var er = R * 0.094 * (1 + E.wide * 0.34);
+
+  /* asleep on the summit: two contented arcs, not two slits */
+  if (b.frozen && b.wake < 0.6) {
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = er * 0.74;
+    ctx.lineCap = 'round';
+    for (var z = 0; z < 2; z++) {
+      var zx = z ? e2x : e1x, zy = z ? e2y : e1y;
+      ctx.save();
+      ctx.translate(zx, zy); ctx.rotate(fa);
+      ctx.beginPath();
+      ctx.moveTo(er * 0.34, -er * 1.15);
+      ctx.quadraticCurveTo(-er * 1.15, 0, er * 0.34, er * 1.15);
+      ctx.stroke();
+      ctx.restore();
+    }
+    return;
+  }
+
+  if (b.tense > 0.45) {
+    /* squeezed shut, the happy way */
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = er * 0.66;
+    ctx.lineCap = 'round';
+    for (var k = 0; k < 2; k++) {
+      var ex = k ? e2x : e1x, ey = k ? e2y : e1y;
+      ctx.save();
+      ctx.translate(ex, ey); ctx.rotate(fa);
+      ctx.beginPath();
+      ctx.moveTo(-er * 0.2, -er * 1.0);
+      ctx.quadraticCurveTo(er * 0.9, 0, -er * 0.2, er * 1.0);
+      ctx.stroke();
+      ctx.restore();
+    }
+    return;
+  }
+
+  /* eyes grow heavy as the last of the fuel goes, and the sleeper's
+     only open as it comes back */
+  var weary = 0.52 + 0.48 * clamp(b.fuel / 0.26, 0, 1);
+  if (b.frozen) weary *= clamp(b.wake * 1.35, 0.05, 1);
+  var open = Math.max(0.05, (1 - E.blink) * weary);
+  ctx.fillStyle = ink;
+  for (var m = 0; m < 2; m++) {
+    var ux2 = m ? e2x : e1x, uy2 = m ? e2y : e1y;
+    ctx.save();
+    ctx.translate(ux2, uy2); ctx.rotate(fa);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, er * (1 + (1 - open) * 0.25), er * open, 0, 0, TAU);
+    ctx.fill();
+    if (open > 0.5) {
+      ctx.fillStyle = 'rgba(255,255,255,.92)';
+      ctx.beginPath();
+      ctx.ellipse(er * 0.30, -er * 0.34, er * 0.30, er * 0.26 * open, 0, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = ink;
+    }
+    ctx.restore();
+  }
+}
+
+function drawCell(b, t) {
+  if (b.gone) return;
+  var A = cellAlpha(b);
+  if (A <= 0.012) return;
+  var jx2 = offX(b.x), jy2 = offY(b.y);
+  if (Math.abs(b.x + jx2 - cam.x) > W * 0.5 + 420) return;
+  if (Math.abs(b.y + jy2 - cam.y) > H * 0.5 + 420) return;
+  var path = blobPath(b.pts);
+  var R = b.r0 * b.area, cx = b.x, cy = b.y;
+  var glow = clamp(b.glow, 0, 1);
+  var wet = isWater(biomeAt(cx, cy));
+  var frost = vitality(b);
+  var h = lerp(212, b.hue, frost);
+  var hk = (0.64 + 0.36 * clamp(b.fuel, 0, 1)) * (0.05 + 0.95 * frost);
+  var lk = lerp(0.84, 1, frost);
+
+  ctx.save();
+  ctx.globalAlpha = A;
+  ctx.translate(jx2, jy2);
+
+  /* how it sits on the ground */
+  var sg = ctx.createRadialGradient(cx, cy + R * 0.40, R * 0.10, cx, cy + R * 0.42, R * 1.18);
+  sg.addColorStop(0, wet ? C.shadowWet : C.shadow);
+  sg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = sg;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + R * 0.38, R * 1.12, R * 0.88, 0, 0, TAU);
+  ctx.fill();
+
+  /* body, lit gently from above */
+  ctx.save();
+  if (glow > 0.02) {
+    ctx.shadowColor = hsla(h, 80, 72, 0.55 * glow);
+    ctx.shadowBlur = 26 * glow;
+  }
+  var bg = ctx.createLinearGradient(cx, cy - R * 1.1, cx, cy + R * 1.1);
+  bg.addColorStop(0, hsla(h + 10, 74 * hk, 85 * lk, 0.97));
+  bg.addColorStop(0.46, hsla(h, 68 * hk, 76 * lk, 0.96));
+  bg.addColorStop(1, hsla(h - 6, 63 * hk, 68 * lk, 0.96));
+  ctx.fillStyle = bg;
+  ctx.fill(path);
+  ctx.restore();
+
+  ctx.save();
+  ctx.clip(path);
+
+  /* one cel shadow, edge soft but definite */
+  var cg = ctx.createLinearGradient(cx - R, cy - R, cx + R * 1.05, cy + R * 1.05);
+  cg.addColorStop(0, hsla(h - 14, 56 * hk, 63 * lk, 0));
+  cg.addColorStop(0.56, hsla(h - 14, 56 * hk, 63 * lk, 0));
+  cg.addColorStop(0.66, hsla(h - 14, 56 * hk, 63 * lk, 0.52));
+  cg.addColorStop(1, hsla(h - 18, 58 * hk, 58 * lk, 0.60));
+  ctx.fillStyle = cg;
+  ctx.fillRect(cx - R * 1.8, cy - R * 1.8, R * 3.6, R * 3.6);
+
+  /* the inner light, swinging a beat behind */
+  var ng = ctx.createRadialGradient(b.nuc.x, b.nuc.y, 0, b.nuc.x, b.nuc.y, R * 0.72);
+  ng.addColorStop(0, hsla(h + 14, 82 * hk, 92 * lk, 0.55));
+  ng.addColorStop(1, hsla(h + 14, 82 * hk, 92 * lk, 0));
+  ctx.fillStyle = ng;
+  ctx.beginPath(); ctx.arc(b.nuc.x, b.nuc.y, R * 0.72, 0, TAU); ctx.fill();
+
+  /* snow settles on anything that stops moving up here */
+  if (b.frozen && frost < 0.98) {
+    var wg = ctx.createLinearGradient(cx, cy - R * 1.1, cx, cy + R * 0.35);
+    wg.addColorStop(0, 'rgba(255,255,255,' + (0.80 * (1 - frost)) + ')');
+    wg.addColorStop(0.62, 'rgba(255,255,255,' + (0.26 * (1 - frost)) + ')');
+    wg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = wg;
+    ctx.fillRect(cx - R * 1.8, cy - R * 1.8, R * 3.6, R * 3.6);
+  }
+
+  /* rim light along the top-left edge */
+  var rg = ctx.createLinearGradient(cx + R, cy + R, cx - R * 1.05, cy - R * 1.05);
+  rg.addColorStop(0, 'rgba(255,255,255,0)');
+  rg.addColorStop(0.84, 'rgba(255,255,255,0)');
+  rg.addColorStop(1, 'rgba(255,255,255,.62)');
+  ctx.fillStyle = rg;
+  ctx.fillRect(cx - R * 1.8, cy - R * 1.8, R * 3.6, R * 3.6);
+
+  /* the shine that says "jelly" - one soft pool, one hard bead */
+  var hx = cx - R * 0.40, hy = cy - R * 0.50;
+  var hg2 = ctx.createRadialGradient(hx, hy, 0, hx, hy, R * 0.62);
+  hg2.addColorStop(0, 'rgba(255,255,255,.52)');
+  hg2.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = hg2;
+  ctx.beginPath(); ctx.arc(hx, hy, R * 0.62, 0, TAU); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.85)';
+  ctx.beginPath();
+  ctx.ellipse(hx - R * 0.06, hy - R * 0.04, R * 0.19, R * 0.115,
+    -0.55 + Math.sin(t * 0.6 + b.ph) * 0.12, 0, TAU);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(hx + R * 0.26, hy + R * 0.19, R * 0.055, 0, TAU);
+  ctx.fill();
+  ctx.restore();
+
+  /* line art */
+  ctx.lineWidth = 3.1;
+  ctx.strokeStyle = hsla(h - 16, 48 * hk, 42 * lk, 0.62);
+  ctx.stroke(path);
+
+  drawFace(b, t);
+  ctx.restore();
+}
+
+function drawLight(t) {
+  /* afternoon sun, upper left */
+  var g = ctx.createRadialGradient(W * 0.18, -H * 0.15, 0, W * 0.18, -H * 0.15, Math.max(W, H) * 0.95);
+  g.addColorStop(0, C.sun);
+  g.addColorStop(1, 'rgba(255,247,214,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  var v = ctx.createRadialGradient(W / 2, H / 2, Math.max(W, H) * 0.36,
+    W / 2, H / 2, Math.max(W, H) * 0.80);
+  v.addColorStop(0, 'rgba(120,132,86,0)');
+  v.addColorStop(1, C.vignette);
+  ctx.fillStyle = v;
+  ctx.fillRect(0, 0, W, H);
+}
+
+var flakes = [];
+for (var fk = 0; fk < 130; fk++) {
+  flakes.push({ x: Math.random(), y: Math.random(), r: rnd(0.9, 2.7), sp: rnd(0.22, 0.85), ph: rnd(0, TAU) });
+}
+var snowAmt = 0;
+
+function drawSnowfall(t) {
+  if (snowAmt <= 0.012) return;
+  ctx.fillStyle = 'rgba(255,255,255,1)';
+  var wx = W + 60, hy = H + 60;
+  for (var i = 0; i < flakes.length; i++) {
+    var fl = flakes[i];
+    var y = ((fl.y + t * fl.sp * 0.055) % 1) * hy - 30;
+    var x = ((fl.x + t * fl.sp * 0.006) % 1) * wx - 30 + Math.sin(t * 0.8 + fl.ph) * 22;
+    ctx.globalAlpha = snowAmt * (0.30 + 0.60 * fl.sp);
+    ctx.beginPath(); ctx.arc(x, y, fl.r, 0, TAU); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* 0 open, 1 shut. Two lids closing over the whole screen. */
+function drawLids(k) {
+  if (k <= 0.002) return;
+  var h = H * 0.52 * k, bulge = H * 0.11 * k;
+  ctx.fillStyle = '#05090d';
+  ctx.beginPath();
+  ctx.moveTo(0, -2); ctx.lineTo(W, -2); ctx.lineTo(W, h);
+  ctx.quadraticCurveTo(W / 2, h + bulge, 0, h);
+  ctx.closePath(); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(0, H + 2); ctx.lineTo(W, H + 2); ctx.lineTo(W, H - h);
+  ctx.quadraticCurveTo(W / 2, H - h - bulge, 0, H - h);
+  ctx.closePath(); ctx.fill();
+}
+
+function drawPointer() {
+  if (!IN.visible) return;
+  if (GAME.state === 'clear') return;
+  ctx.save();
+
+  /* the roll is dark, so the pointer carries its own outline */
+  if (GAME.state === 'credits') {
+    var cr = IN.down ? 7 : 9.5;
+    ctx.lineCap = 'round';
+    ctx.globalAlpha = 0.92;
+    ctx.strokeStyle = 'rgba(10,20,18,.55)'; ctx.lineWidth = 4.4;
+    ctx.beginPath(); ctx.arc(IN.x, IN.y, cr, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = 'rgba(242,253,247,.96)'; ctx.lineWidth = 1.9;
+    ctx.beginPath(); ctx.arc(IN.x, IN.y, cr, 0, TAU); ctx.stroke();
+    ctx.fillStyle = 'rgba(242,253,247,.96)';
+    ctx.beginPath(); ctx.arc(IN.x, IN.y, 2.1, 0, TAU); ctx.fill();
+    ctx.restore();
+    return;
+  }
+
+  /* once you are gone the pointer moves the view, so it says so */
+  if (GAME.state === 'dead') {
+    var rr = IN.down ? 8.5 : 10.5;
+    var a0 = IN.down ? 14 : 17, a1 = IN.down ? 20 : 24;
+    ctx.lineCap = 'round';
+    for (var pass = 0; pass < 2; pass++) {
+      ctx.strokeStyle = pass ? C.cursor : 'rgba(38,54,32,.55)';
+      ctx.lineWidth = pass ? 1.7 : 4;
+      ctx.globalAlpha = pass ? 0.95 : 0.6;
+      ctx.beginPath(); ctx.arc(IN.x, IN.y, rr, 0, TAU); ctx.stroke();
+      for (var k = 0; k < 4; k++) {
+        var an = k * Math.PI / 2, ca = Math.cos(an), sa = Math.sin(an);
+        ctx.beginPath();
+        ctx.moveTo(IN.x + ca * a0, IN.y + sa * a0);
+        ctx.lineTo(IN.x + ca * a1, IN.y + sa * a1);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+    return;
+  }
+
+  if (IN.down) {
+    var dx = IN.x - IN.ox, dy = IN.y - IN.oy;
+    var d = Math.sqrt(dx * dx + dy * dy);
+    ctx.strokeStyle = C.cursor;
+    ctx.globalAlpha = 0.75;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(IN.ox, IN.oy, 22, 0, TAU); ctx.stroke();
+    if (d > 3) {
+      ctx.globalAlpha = 0.4;
+      ctx.beginPath();
+      ctx.moveTo(IN.ox + dx / d * 22, IN.oy + dy / d * 22);
+      ctx.lineTo(IN.x, IN.y);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 0.95;
+    ctx.fillStyle = C.cursor;
+    ctx.beginPath(); ctx.arc(IN.x, IN.y, 6.5, 0, TAU); ctx.fill();
+    ctx.globalAlpha = 0.5;
+    ctx.strokeStyle = C.cursorInk; ctx.lineWidth = 1.2; ctx.stroke();
+  } else {
+    ctx.globalAlpha = 0.85;
+    ctx.strokeStyle = C.cursor; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(IN.x, IN.y, 8, 0, TAU); ctx.stroke();
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = C.cursor;
+    ctx.beginPath(); ctx.arc(IN.x, IN.y, 2, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
+}
+
+/* ==================================================================
+   13. hud and the end of the story
+   ================================================================== */
+var placeEl = document.getElementById('place');
+var placeTxt = document.getElementById('placeTxt');
+var placeDot = document.getElementById('placeDot');
+var lastPlace = '';
+function updateHud() {
+  if (GAME.state === 'clear' || GAME.state === 'credits') return;
+  var pl = placeAt(cam.x, cam.y);
+  if (pl[0] !== lastPlace) {
+    lastPlace = pl[0];
+    placeTxt.textContent = T[pl[0]] || pl[0];
+    placeDot.style.background = pl[1];
+  }
+}
+
+var overEl = document.getElementById('over');
+document.getElementById('restart').addEventListener('click', function () {
+  location.reload();
+});
+document.getElementById('restart').addEventListener('pointerdown', function (e) {
+  e.stopPropagation();
+});
+
+function playerLost() {
+  GAME.state = 'dead';
+  /* whatever you were carrying falls where you fell */
+  if (IN.holding) {
+    IN.holding.held = false;
+    if (nearWater(IN.holding.x, IN.holding.y)) {
+      IN.holding.gen = 0; IN.holding.mine = true; IN.holding.plant = SPLIT;
+    }
+    IN.holding = null;
+  }
+  camFree.x = player.x; camFree.y = player.y;
+  overEl.classList.add('show');
+}
+
+var creditsEl = document.getElementById('credits');
+var rollEl = document.getElementById('roll');
+document.getElementById('again').addEventListener('pointerdown', function (e) {
+  e.stopPropagation();
+});
+document.getElementById('again').addEventListener('click', function (e) {
+  e.stopPropagation();
+  if (GAME.closing) return;
+  GAME.closing = 0.0001;
+  AU.sfx('die');
+  endcardEl.classList.remove('show');
+  creditsEl.classList.add('closing');
+});
+
+var endcardEl = document.getElementById('endcard');
+var creditsY = 0, creditsEnd = 0;
+
+function startCredits() {
+  GAME.state = 'credits';
+  AU.mode = 'credits'; AU.alt = 0;
+  ED.t = 0;
+  /* remember exactly where the revived one was standing, so the roll
+     picks up the same body in the same place on screen */
+  ED.sx = sleeper.x - cam.x + W / 2;
+  ED.sy = sleeper.y - cam.y + H / 2;
+  ED.sr = sleeper.r0 * sleeper.area;
+  placeEl.style.transition = 'opacity .9s ease';
+  placeEl.style.opacity = '0';
+  creditsEl.classList.add('show');
+  creditsY = H;
+  creditsEnd = -(rollEl.offsetHeight + 60);
+  rollEl.style.transform = 'translate3d(0,' + creditsY + 'px,0)';
+}
+
+/* driven by script rather than css, so it can be hurried along */
+function advanceCredits(dt) {
+  if (creditsY > creditsEnd) {
+    creditsY = Math.max(creditsEnd, creditsY - 74 * dt);
+    rollEl.style.transform = 'translate3d(0,' + Math.round(creditsY) + 'px,0)';
+  }
+  /* the card only arrives once the roll is over and the body has come
+     to rest where the next one will wake up */
+  if (creditsY <= creditsEnd && ED.t > ED.DUR + 1.2) endcardEl.classList.add('show');
+}
+
+/* ==================================================================
+   14. the ending - a scene of its own, not the world
+   ================================================================== */
+var ED = { t: 0, XMAX: 4300, DUR: 12 };
+
+function mixHex(a, b, t) {
+  var ar = parseInt(a.slice(1, 3), 16), ag = parseInt(a.slice(3, 5), 16), ab = parseInt(a.slice(5, 7), 16);
+  var br = parseInt(b.slice(1, 3), 16), bg = parseInt(b.slice(3, 5), 16), bb = parseInt(b.slice(5, 7), 16);
+  return 'rgb(' + Math.round(lerp(ar, br, t)) + ',' + Math.round(lerp(ag, bg, t)) +
+         ',' + Math.round(lerp(ab, bb, t)) + ')';
+}
+
+/* one long slope that eases out into meadow */
+function edGround(x) {
+  var a = 0.46, soft = 380, z = (x - 3200) / 380;
+  var sp = z > 30 ? z : Math.log(1 + Math.exp(z));
+  var y = a * x - a * soft * sp;
+  var rough = clamp(1 - (x - 2300) / 1500, 0, 1);
+  return y + (22 * Math.sin(x * 0.0037) + 11 * Math.sin(x * 0.0104 + 2.1)) * rough;
+}
+
+function edRoller(cx, cy, r, rot, sq, hue, settled, t) {
+  var i, a, rr;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(1 / sq, sq);
+
+  var path = new Path2D();
+  for (i = 0; i <= 44; i++) {
+    a = i / 44 * TAU;
+    rr = r * (1 + 0.055 * Math.sin(3 * a + rot * 1.5) + 0.032 * Math.sin(5 * a - rot * 0.8));
+    if (i === 0) path.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    else path.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+  }
+  path.closePath();
+
+  var bg = ctx.createLinearGradient(0, -r * 1.1, 0, r * 1.1);
+  bg.addColorStop(0, hsla(hue + 10, 74, 85, 1));
+  bg.addColorStop(0.46, hsla(hue, 68, 76, 1));
+  bg.addColorStop(1, hsla(hue - 6, 63, 68, 1));
+  ctx.fillStyle = bg;
+  ctx.fill(path);
+
+  ctx.save();
+  ctx.clip(path);
+  var cg = ctx.createLinearGradient(-r, -r, r * 1.05, r * 1.05);
+  cg.addColorStop(0, hsla(hue - 14, 56, 63, 0));
+  cg.addColorStop(0.56, hsla(hue - 14, 56, 63, 0));
+  cg.addColorStop(0.66, hsla(hue - 14, 56, 63, 0.5));
+  cg.addColorStop(1, hsla(hue - 18, 58, 58, 0.58));
+  ctx.fillStyle = cg;
+  ctx.fillRect(-r * 1.6, -r * 1.6, r * 3.2, r * 3.2);
+
+  var hx = Math.cos(rot - 2.3) * r * 0.44, hy = Math.sin(rot - 2.3) * r * 0.44;
+  var hg = ctx.createRadialGradient(hx, hy, 0, hx, hy, r * 0.6);
+  hg.addColorStop(0, 'rgba(255,255,255,.55)');
+  hg.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = hg;
+  ctx.fillRect(-r * 1.6, -r * 1.6, r * 3.2, r * 3.2);
+  ctx.fillStyle = 'rgba(255,255,255,.85)';
+  ctx.beginPath();
+  ctx.ellipse(hx, hy, r * 0.19, r * 0.12, rot, 0, TAU);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.lineWidth = 3.1;
+  ctx.strokeStyle = hsla(hue - 16, 48, 42, 0.62);
+  ctx.stroke(path);
+
+  /* the face turns with the body */
+  ctx.rotate(rot);
+  var er = r * 0.10, sep = r * 0.27, fwd = -r * 0.16;
+  for (var k = -1; k <= 1; k += 2) {
+    var bx = k * sep * 1.7, by = fwd + r * 0.24;
+    var bl = ctx.createRadialGradient(bx, by, 0, bx, by, r * 0.17);
+    bl.addColorStop(0, 'rgba(246,142,175,.85)');
+    bl.addColorStop(1, 'rgba(246,142,175,0)');
+    ctx.fillStyle = bl;
+    ctx.beginPath(); ctx.arc(bx, by, r * 0.17, 0, TAU); ctx.fill();
+  }
+  ctx.fillStyle = hsla(hue - 8, 36, 24, 0.9);
+  ctx.strokeStyle = hsla(hue - 8, 36, 24, 0.9);
+  for (k = -1; k <= 1; k += 2) {
+    var ex = k * sep, ey = fwd;
+    if (settled) {
+      ctx.lineWidth = er * 0.66; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(ex - er * 0.95, ey + er * 0.35);
+      ctx.quadraticCurveTo(ex, ey - er * 0.85, ex + er * 0.95, ey + er * 0.35);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.ellipse(ex, ey, er, er * 1.06, 0, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.92)';
+      ctx.beginPath();
+      ctx.ellipse(ex + er * 0.3, ey - er * 0.34, er * 0.3, er * 0.28, 0, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = hsla(hue - 8, 36, 24, 0.9);
+    }
+  }
+  ctx.restore();
+}
+
+function drawEnding(t) {
+  var s = clamp(t / ED.DUR, 0, 1);
+  var e = s * s * s * (s * (6 * s - 15) + 10);
+  var x = ED.XMAX * e;
+  var gy = edGround(x);
+  var slopeAmt = clamp(1 - (x - 2500) / 1500, 0, 1);
+  var r = 46;
+  var ph = x * 0.0125;
+  var air = Math.abs(Math.sin(ph));
+  var hop = air * 42 * slopeAmt;
+  var sq = 1 - 0.30 * (1 - air) * slopeAmt;
+  var rot = x * 0.0086;
+  var settled = s >= 1;
+
+  /* for the first moment the body sits exactly where it stood when it
+     woke up, and the scene only then takes it over */
+  var bl = clamp(t / 1.5, 0, 1);
+  var eb = bl * bl * (3 - 2 * bl);
+  sq = 1 - (1 - sq) * eb;
+  rot *= eb;
+  hop *= eb;
+  var rNow = lerp(ED.sr == null ? r : ED.sr, r, eb);
+  var scx = lerp(ED.sx == null ? W * 0.32 : ED.sx, W * 0.32, eb);
+  var scy = lerp(ED.sy == null ? H * 0.60 : ED.sy, H * 0.60, eb);
+  var cx = x, cy = gy - rNow * sq - hop - (settled ? 2 + Math.sin(t * 2.1) * 3 : 0);
+
+  /* sky, warming as it comes down */
+  var sky = ctx.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, mixHex('#b9d2e4', '#f4efd2', e));
+  sky.addColorStop(1, mixHex('#e9f2f7', '#dcecc1', e));
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, H);
+
+  /* the mountain, receding behind */
+  var far = clamp((e - 0.28) / 0.40, 0, 1);
+  if (far > 0.01) {
+    var mw = Math.min(300, W * 0.28), mh = mw * 0.74;
+    var apx = W * 0.17, apy = H * 0.30 - e * H * 0.05;
+    ctx.save();
+    ctx.globalAlpha = far * 0.9;
+    /* the ridge, then straight on down past the bottom of the frame,
+       so nothing can open a gap beneath it */
+    ctx.beginPath();
+    ctx.moveTo(apx, apy);
+    ctx.lineTo(apx + mw, apy + mh);
+    ctx.lineTo(apx + mw, H + 500);
+    ctx.lineTo(apx - mw, H + 500);
+    ctx.lineTo(apx - mw, apy + mh);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(146,172,196,.55)';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(apx - mw * 0.32, apy + mh * 0.32);
+    ctx.lineTo(apx, apy);
+    ctx.lineTo(apx + mw * 0.32, apy + mh * 0.32);
+    ctx.quadraticCurveTo(apx, apy + mh * 0.44, apx - mw * 0.32, apy + mh * 0.32);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255,255,255,.82)';
+    ctx.fill();
+    /* whoever is up there now, tucked into the very point of the peak
+       so it rests against both sides of the ridge */
+    var gr = 7.5, sinT = mw / Math.sqrt(mw * mw + mh * mh);
+    ctx.fillStyle = 'rgba(112,118,125,.96)';
+    ctx.beginPath();
+    ctx.arc(apx, apy + gr / sinT, gr, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  ctx.save();
+  ctx.translate(scx - cx, scy - cy);
+
+  /* the slope */
+  var gx0 = cx - W * 0.5, gx1 = cx + W * 0.8, gx;
+  var gp = new Path2D();
+  gp.moveTo(gx0, edGround(gx0));
+  for (gx = gx0; gx <= gx1; gx += 9) gp.lineTo(gx, edGround(gx));
+  gp.lineTo(gx1, edGround(gx1) + 4000);
+  gp.lineTo(gx0, edGround(gx0) + 4000);
+  gp.closePath();
+
+  var gg = ctx.createLinearGradient(0, 0, ED.XMAX + 900, 0);
+  gg.addColorStop(0.00, '#ffffff');
+  gg.addColorStop(0.11, '#e4edf4');
+  gg.addColorStop(0.26, '#b4c2ce');
+  gg.addColorStop(0.42, '#8a8a86');
+  gg.addColorStop(0.60, '#a89a7c');
+  gg.addColorStop(0.78, '#94bd6b');
+  gg.addColorStop(1.00, '#a6d275');
+  ctx.fillStyle = gg;
+  ctx.fill(gp);
+
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = 'rgba(255,255,255,.42)';
+  ctx.beginPath();
+  ctx.moveTo(gx0, edGround(gx0));
+  for (gx = gx0; gx <= gx1; gx += 9) ctx.lineTo(gx, edGround(gx));
+  ctx.stroke();
+
+  /* what is growing on it */
+  var step = 64, sx0 = Math.floor(gx0 / step) * step;
+  ctx.lineCap = 'round';
+  for (gx = sx0; gx < gx1; gx += step) {
+    var h1 = hash2(gx, 11), h2 = hash2(gx, 29);
+    var sy = edGround(gx + h2 * step);
+    var px = gx + h2 * step;
+    var grass = clamp((px - 2500) / 1100, 0, 1);
+    if (h1 < grass * 0.9) {
+      ctx.strokeStyle = 'rgba(96,158,66,.55)';
+      ctx.lineWidth = 2.2;
+      var hh = 10 + h1 * 14;
+      ctx.beginPath();
+      ctx.moveTo(px, sy);
+      ctx.quadraticCurveTo(px + 3, sy - hh * 0.6, px + 7, sy - hh);
+      ctx.stroke();
+      if (h2 > 0.82 && px > 3200) {
+        ctx.fillStyle = ['#ffffff', '#ffe6f0', '#fff3b8'][(h1 * 3) | 0];
+        ctx.beginPath(); ctx.arc(px + 7, sy - hh - 3, 4.2, 0, TAU); ctx.fill();
+        ctx.fillStyle = '#ffcb54';
+        ctx.beginPath(); ctx.arc(px + 7, sy - hh - 3, 1.6, 0, TAU); ctx.fill();
+      }
+    } else if (h1 > 0.78 && px > 700 && px < 3100) {
+      ctx.fillStyle = 'rgba(110,110,104,.42)';
+      ctx.beginPath();
+      ctx.ellipse(px, sy - 3, 5 + h2 * 9, 3 + h2 * 5, h1 * 3, 0, TAU);
+      ctx.fill();
+    }
+  }
+
+  /* it casts a shadow where it lands */
+  ctx.globalAlpha = 0.20 * (1 - hop / 60) * eb;
+  ctx.fillStyle = 'rgba(60,80,60,1)';
+  ctx.beginPath();
+  ctx.ellipse(cx, gy - 2, rNow * 0.95 / sq, rNow * 0.32, 0, 0, TAU);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+
+  edRoller(cx, cy, rNow, rot, sq, 168, settled, t);
+  ctx.restore();
+
+  /* snow up top, petals down below */
+  var snowy = clamp(1 - e * 2.2, 0, 1);
+  var i, fl;
+  if (snowy > 0.01) {
+    ctx.fillStyle = 'rgba(255,255,255,1)';
+    for (i = 0; i < flakes.length; i++) {
+      fl = flakes[i];
+      var fy = ((fl.y + t * fl.sp * 0.07) % 1) * (H + 60) - 30;
+      var fx = ((fl.x + t * fl.sp * 0.01) % 1) * (W + 60) - 30 + Math.sin(t * 0.8 + fl.ph) * 24;
+      ctx.globalAlpha = snowy * (0.3 + 0.6 * fl.sp);
+      ctx.beginPath(); ctx.arc(fx, fy, fl.r, 0, TAU); ctx.fill();
+    }
+  }
+  var petal = clamp((e - 0.55) / 0.35, 0, 1);
+  if (petal > 0.01) {
+    for (i = 0; i < 34; i++) {
+      fl = flakes[i];
+      var py2 = ((fl.y + t * fl.sp * 0.028) % 1) * (H + 60) - 30;
+      var px2 = ((fl.x - t * fl.sp * 0.014) % 1 + 1) % 1 * (W + 60) - 30;
+      ctx.globalAlpha = petal * 0.7 * fl.sp;
+      ctx.fillStyle = i % 3 ? 'rgba(255,252,222,1)' : 'rgba(255,226,238,1)';
+      ctx.beginPath();
+      ctx.ellipse(px2, py2, fl.r * 1.5, fl.r, t + fl.ph, 0, TAU);
+      ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ==================================================================
+   15. loop
+   ================================================================== */
+var acc = 0, last = performance.now(), clock = 0, hudTick = 0, crawlN = 0;
+
+function frame(now) {
+  /* a page laid out late can start with no size at all */
+  if (!W || !H) resize();
+  var raw = (now - last) / 1000;
+  last = now;
+  if (raw > 0.25) raw = 0.25;
+
+  if (GAME.state === 'clear') {
+    GAME.t += raw;
+    /* the colour drains out of you while the other one comes back */
+    player.wake = clamp(1 - GAME.t / 2.4, 0, 1);
+    if (!GAME.hudOff) {
+      GAME.hudOff = 1;
+      placeEl.style.transition = 'opacity .9s ease';
+      placeEl.style.opacity = '0';
+    }
+    if (GAME.t > 3.0) startCredits();
+  }
+
+  if (GAME.state === 'credits') {
+    if (GAME.closing) {
+      GAME.closing += raw;
+      GAME.lid = clamp(GAME.closing / 1.05, 0, 1);
+      drawEnding(ED.t);
+      drawLids(GAME.lid);
+      if (GAME.closing > 1.7) { location.reload(); return; }
+      requestAnimationFrame(frame);
+      return;
+    }
+    var ff = IN.down ? 6 : 1;
+    ED.t += raw * ff;
+    advanceCredits(raw * ff);
+    drawEnding(ED.t);
+    drawLids(GAME.lid);
+    drawPointer();
+    requestAnimationFrame(frame);
+    return;
+  }
+
+  if (GAME.state === 'play' && player.gone) playerLost();
+
+  acc += raw;
+  var steps = 0, i;
+  while (acc >= STEP && steps < 4) {
+    acc -= STEP; steps++; clock += STEP;
+    if (IN.holding) {
+      IN.holding.x = wrapX(IN.x - W / 2 + cam.x);
+      IN.holding.y = wrapY(IN.y - H / 2 + cam.y);
+    }
+    player.step(STEP, clock, readSteer(STEP));
+    for (i = 1; i < cells.length; i++) cells[i].step(STEP, clock, cells[i].think(STEP));
+    collide(STEP);
+    stepSummit(STEP);
+    stepTutor(STEP);
+    stepAmbient(STEP, clock);
+
+    var f = 1 - Math.pow(0.0016, STEP);
+    if (GAME.state === 'dead') {
+      var fd = 1 - Math.pow(0.02, STEP);
+      cam.x = wrapX(cam.x + relX(camFree.x, cam.x) * fd);
+      cam.y = wrapY(cam.y + relY(camFree.y, cam.y) * fd);
+    } else {
+      var tgt = (GAME.state === 'play') ? player : sleeper;
+      cam.x = wrapX(cam.x + relX(tgt.x + tgt.vx * 0.34, cam.x) * f);
+      cam.y = wrapY(cam.y + relY(tgt.y + tgt.vy * 0.34, cam.y) * f);
+    }
+  }
+
+  snowAmt = lerp(snowAmt, clamp((mountH(cam.x, cam.y) - 0.60) / 0.28, 0, 1),
+    1 - Math.pow(0.15, raw));
+
+  /* the music thins out as you climb */
+  AU.alt = lerp(AU.alt, GAME.state === 'play' ? player.alt : 0, 1 - Math.pow(0.25, raw));
+
+  /* one soft squelch per crawl cycle */
+  var cn = Math.floor(player.crawl / TAU);
+  if (cn !== crawlN) {
+    crawlN = cn;
+    if (GAME.state === 'play' && !player.gone && player.speed > 42) AU.sfx('step');
+  }
+
+  if (IN.holding) {
+    IN.holding.x = wrapX(IN.x - W / 2 + cam.x);
+    IN.holding.y = wrapY(IN.y - H / 2 + cam.y);
+  }
+
+  drawGround();
+  ctx.save();
+  ctx.translate(W / 2 - cam.x, H / 2 - cam.y);
+  drawTrails();
+  drawBlades(clock);
+  drawFlowers(clock);
+  drawGlints(clock);
+  drawRings();
+  for (i = 1; i < cells.length; i++) drawCell(cells[i], clock);
+  drawCell(player, clock);
+  for (i = 1; i < cells.length; i++) {
+    if (cells[i].tutorF && cells[i].tutorF.held) drawFlower(cells[i].tutorF, clock, true);
+  }
+  if (IN.holding) drawFlower(IN.holding, clock, true);
+  drawSparks();
+  drawPollen();
+  ctx.restore();
+  drawLight(clock);
+  drawSnowfall(clock);
+  drawLids(GAME.lid);
+  drawPointer();
+
+  if ((hudTick = (hudTick + 1) % 12) === 0) updateHud();
+  requestAnimationFrame(frame);
+}
+
+resize();
+/* settle every membrane before the first frame is ever seen */
+for (var wi = 0; wi < 60; wi++) {
+  for (var wj = 0; wj < cells.length; wj++) {
+    cells[wj].step(STEP, wi * STEP, cells[wj].steer);
+  }
+}
+cam.x = player.x; cam.y = player.y;
+
+/* the first screenful is baked up front, so nothing is bare when the
+   world first appears; everything after that happens between frames */
+(function () {
+  var cw = WORLD.w / CHUNK, ch = WORLD.h / CHUNK;
+  var i0 = Math.floor((cam.x - W / 2) / CHUNK), i1 = Math.floor((cam.x + W / 2) / CHUNK);
+  var j0 = Math.floor((cam.y - H / 2) / CHUNK), j1 = Math.floor((cam.y + H / 2) / CHUNK);
+  for (var i = i0; i <= i1; i++) {
+    for (var j = j0; j <= j1; j++) {
+      getTile(((i % cw) + cw) % cw, ((j % ch) + ch) % ch);
+    }
+  }
+})();
+
+updateHud();
+requestAnimationFrame(frame);
+
+})();
+</script>

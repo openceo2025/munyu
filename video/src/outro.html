@@ -1,0 +1,130 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Munyu outro</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@400;500&family=M+PLUS+Rounded+1c:wght@400;700;800&display=block">
+<style>
+  html, body { margin: 0; height: 100%; background: #fdf7ea; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script src="common.js"></script>
+<script>
+/* ==================================================================
+   The end card. Everyone pops up out of the meadow, the name lands,
+   and they all call out once - pon, pon, pon.
+   ================================================================== */
+(function () {
+  'use strict';
+  var cv = document.getElementById('c');
+  var ctx = cv.getContext('2d');
+  var W = M.W, H = M.H, TAU = M.TAU;
+  var clamp = M.clamp, lerp = M.lerp, inv = M.inv, spring = M.spring;
+
+  var E = 30 / 84;
+  var DUR = 21 * E;
+  var SFX = [];
+  function sfx(t, name, arg) { SFX.push({ t: t, name: name, arg: arg }); }
+
+  var CAST = [
+    { x: 960, hue: 168, R: 150, t0: 0.55, ph: 0.3, note: 74 },
+    { x: 590, hue: 330, R: 104, t0: 0.85, ph: 1.9, note: 78 },
+    { x: 1330, hue: 46, R: 110, t0: 1.05, ph: 3.1, note: 81 },
+    { x: 270, hue: 286, R: 86, t0: 1.25, ph: 4.4, note: 83 },
+    { x: 1650, hue: 202, R: 92, t0: 1.42, ph: 5.2, note: 86 }
+  ];
+  var T_TITLE = 1.75, T_SUB = 2.55, T_PILL = 3.0;
+  var PON = [3.75, 4.0, 4.25, 4.5, 4.85];   /* in cast order, the lead last */
+  var PON_ORDER = [3, 1, 2, 4, 0];
+  CAST.forEach(function (c) { sfx(c.t0, 'note', c.note); });
+  for (var li = 0; li < 3; li++) sfx(T_TITLE + li * 0.18 + 0.3, 'note', [74, 78, 81][li] - 12);
+  sfx(T_SUB, 'chime');
+  PON.forEach(function (t, i) { sfx(t, i === PON.length - 1 ? 'pulseBig' : 'pulse'); });
+  sfx(PON[PON.length - 1] + 0.1, 'clear');
+
+  var BLOOMS = (function () {
+    var r = M.rng(8080), out = [];
+    var xs = [120, 420, 760, 1160, 1500, 1800, 230, 700, 1240, 1600, 1000, 880, 480, 1420];
+    for (var i = 0; i < xs.length; i++) {
+      var x = xs[i] + (r() - 0.5) * 60;
+      var y = M.groundY(x) + 70 + r() * 150;
+      if (Math.abs(x - 960) < 260 && y > 920) y -= 90;     /* keep the words clear */
+      out.push({ x: x, y: y, r: 17 + r() * 8, t0: 1.2 + i * 0.07 + r() * 0.2, c: (i % 5), core: i % 3 });
+    }
+    out.sort(function (a, b) { return a.y - b.y; });
+    return out;
+  })();
+
+  function renderAt(t) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    M.drawSky(ctx, t + 7, 0);
+    M.drawGround(ctx, t + 7, 0);
+
+    var i, c;
+    for (i = 0; i < CAST.length; i++) {
+      c = CAST[i];
+      var k = t - c.t0;
+      if (k <= 0) continue;
+      var grow = M.easeOutBack(k / 0.5, 2.4);
+      var sq = spring(k, 1.6, 4.6) * 0.3;
+      var bob = Math.max(0, Math.sin((t - c.t0) * TAU * 0.7 + c.ph)) * 10 * inv(1.0, 2.0, k);
+      var pi = PON_ORDER.indexOf(i), pt = t - PON[pi];
+      sq += spring(pt, 2.4, 6) * 0.14;
+      var R = c.R * grow, sx = 1 + sq, sy = 1 - sq;
+      var y = M.groundY(c.x) - R * sy * 0.9 - bob;
+      M.drawPulse(ctx, c.x, y, PON[pi], t, c.hue, i === 0 ? 900 : 520);
+      var happy = (pt > 0 && pt < 0.5) || t > 5.3;
+      M.drawBlob(ctx, {
+        x: c.x, y: y, R: R, sx: sx, sy: sy, t: t * 1.1, ph: c.ph, hue: c.hue,
+        eyes: happy ? 'happy' : 'open',
+        blink: Math.max(0, 1 - Math.abs(((t + c.ph) % 3.1) - 1.4) / 0.08) * (happy ? 0 : 1),
+        look: i === 0 ? [0, -0.6] : [(960 - c.x) / 900, -0.3]
+      });
+    }
+    for (i = 0; i < BLOOMS.length; i++) {
+      var b = BLOOMS[i];
+      M.drawFlower(ctx, b.x, b.y, b.r, M.easeOutBack((t - b.t0) / 0.35, 2.4), t, M.C.flowers[b.c], M.C.cores[b.core]);
+    }
+    M.drawMotes(ctx, t + 7, 1);
+
+    M.drawTitle(ctx, 'むにゅ', 960, 300, 230, t, T_TITLE, 0.18);
+    var sa = inv(T_SUB, T_SUB + 0.3, t);
+    if (sa > 0) {
+      ctx.save();
+      ctx.globalAlpha = sa;
+      ctx.font = '800 44px "M PLUS Rounded 1c", sans-serif';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = M.C.inkSoft;
+      M.fillSpaced(ctx, 'munyu', 960, 378 + (1 - sa) * 12, 24);
+      ctx.restore();
+    }
+    for (i = 0; i < 6; i++) {
+      var tw = t - (T_SUB + 0.1 + i * 0.16);
+      if (tw > 0 && tw < 0.9) {
+        M.drawTwinkle(ctx, [660, 1262, 720, 1210, 960, 590][i], [190, 170, 360, 350, 110, 290][i],
+          28 * Math.sin(Math.PI * tw / 0.9), 1, tw * 1.5);
+      }
+    }
+    M.drawPill(ctx, 'ブラウザで あそべる', 960, 985, inv(T_PILL, T_PILL + 0.3, t), 40);
+
+    /* and back to the paper it came from */
+    var fo = inv(DUR - 0.75, DUR, t);
+    if (fo > 0) { ctx.fillStyle = 'rgba(253,247,234,' + fo + ')'; ctx.fillRect(0, 0, W, H); }
+  }
+
+  window.DUR = DUR;
+  window.SFX = SFX;
+  window.renderAt = renderAt;
+  window.ready = Promise.all([
+    document.fonts.load('500 200px "Kiwi Maru"', 'むにゅ'),
+    document.fonts.load('800 60px "M PLUS Rounded 1c"', 'munyuブラウザであそべる')
+  ]).then(function () { return document.fonts.ready; }).then(function () { renderAt(0); return true; });
+  if (!/capture/.test(location.hash)) {
+    var t0 = null;
+    (function loop(ts) {
+      if (t0 === null) t0 = ts;
+      renderAt(((ts - t0) / 1000) % DUR);
+      requestAnimationFrame(loop);
+    })(performance.now());
+  }
+})();
+</script>
