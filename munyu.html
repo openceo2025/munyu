@@ -1,4 +1,9 @@
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@400;500&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap">
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#cfe3a8">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@400;500&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap">
 <title>Munyu</title>
 <style>
 /* ============================================================
@@ -195,14 +200,62 @@ body{
   .credits .name{ font-size:17px; }
   .credits .clear{ font-size:26px; }
 }
+
+/* Field kit: an optional pocket book, not a HUD across the meadow. */
+:root{ --paper:#fff9e9; --field-ink:#304c3e; --leaf-ink:#45694d; --rule:#dacfb2; }
+*,*::before,*::after{box-sizing:border-box}
+body{background:#cfe3a8}
+.place{left:max(14px, env(safe-area-inset-left));top:max(14px, env(safe-area-inset-top));min-height:44px;gap:10px;padding:6px 16px 6px 7px;background:rgba(255,251,236,.94);border:1px solid rgba(97,118,77,.28);box-shadow:0 3px 0 rgba(65,92,61,.09),0 4px 18px #49683e18}
+.place i{display:grid;place-items:center;width:29px;height:29px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(36,72,51,.14);background:#bbd68c}
+.place svg{width:22px;height:22px;color:#304b3a}
+.place span{font-weight:500;letter-spacing:.035em;max-width:min(43vw,280px)}
+.kit{position:absolute;right:max(14px, env(safe-area-inset-right));top:max(14px, env(safe-area-inset-top));display:flex;gap:7px;align-items:center;z-index:5;}
+.kit button{position:static;display:grid;place-items:center;width:44px;height:44px;min-width:44px;padding:0;color:#375640;background:rgba(255,251,236,.95);border:1px solid rgba(97,118,77,.32);border-radius:50%;box-shadow:0 3px 0 rgba(65,92,61,.12);cursor:pointer;touch-action:manipulation;transition:transform .12s,background .12s}
+.kit button:hover{background:#fffcf0;color:#294a37}.kit button:active,.paper-btn:active{transform:translateY(2px)}
+.kit button:focus-visible,.paper-btn:focus-visible{outline:3px solid #28716c;outline-offset:3px}
+.onboard{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translate(-50%,0);display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);min-height:40px;padding:7px 15px;color:#38543d;background:rgba(255,250,232,.92);border:1px solid #7a916755;border-radius:24px;box-shadow:0 3px 16px #35523418;pointer-events:none;font:700 .82rem/1.4 var(--font-round);white-space:nowrap;transition:opacity .3s,transform .3s;}
+.onboard svg{flex:none;width:28px;height:21px}.onboard.away{opacity:0;transform:translate(-50%,5px)}
+#kitSymbols{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+#fieldBook{padding:0;max-height:calc(100dvh - 24px);max-width:none;width:min(432px,calc(100vw - 24px));margin:auto;border:0;border-radius:8px 25px 23px 8px;background:#f9f1db;color:var(--field-ink);box-shadow:0 2px 0 #d1c09d,0 5px 0 -1px #f4e7c7,0 7px 0 -2px #afae88,0 20px 68px #24392954;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#fieldBook::backdrop{background:#334d3973}
+.book-paper{position:relative;padding:19px 21px 15px 28px;background:linear-gradient(90deg,#c3ae7b44 0,#fffae9 4px,#eee0bd 7px,#fcf6e7 13px,#fff9eb 34px,#fcf6e7);isolation:isolate}
+.book-paper:before{content:"";position:absolute;user-select:none;pointer-events:none;top:0;bottom:0;left:16px;border-left:1px solid #ccae8e77}
+.book-top,.book-foot,.guide-line{display:flex;align-items:center}.book-top{justify-content:space-between;gap:8px}
+.imprint{font:800 9px/1.3 var(--font-round);letter-spacing:.16em;color:#5f6d50}.book-top h1{margin:3px 0 7px;font:500 clamp(21px,5.7vw,29px)/1.22 var(--font-book);letter-spacing:.045em;color:#294b3d}
+.paper-btn{appearance:none;display:inline-grid;place-items:center;box-sizing:border-box;min-width:44px;height:44px;margin:0;padding:0 9px;border:1px solid #aab79b;border-radius:50%;background:#f9f6e5;color:#385a46;cursor:pointer;touch-action:manipulation;}
+.paper-btn:hover{background:#e8efd8}.paper-btn:disabled{opacity:.32;cursor:default}.paper-btn svg{width:17px;height:17px}
+.book-art{position:relative;border-radius:14px 22px 12px 20px;overflow:hidden;background:#dfeaca;margin:9px 0 11px;}
+.book-art>svg{display:block;width:100%;height:auto;aspect-ratio:352 / 85}.book-art .art-index{position:absolute;right:10px;top:9px;font:800 9px/1 var(--font-round);letter-spacing:.16em;color:#385945}
+.book-paper h2{margin:6px 0 6px;font:500 20px/1.45 var(--font-book)}
+.guide-line{min-height:58px;gap:10px;padding:7px 0;border-top:1px dashed #b8b499ad}
+.guide-plate{width:52px;height:42px;flex:none;color:#426b55;display:grid;place-items:center;background:#e3ecd5;border-radius:14px 16px 15px 11px}
+.guide-line:nth-child(2) .guide-plate{background:#dcebe3}.guide-line:nth-child(3) .guide-plate{background:#f6e4ca}
+.guide-plate svg{width:46px;height:38px}.guide-copy{flex:1;min-width:0}.guide-copy b{display:block;font:700 .91rem/1.42 var(--font-round)}.guide-copy small{display:block;margin-top:2px;color:#52654c;font:.77rem/1.45 var(--font-round)}
+.guide-line kbd{font:700 .59rem/1.35 var(--font-round);color:#4b624a;border:1px solid #c5c6aa;background:#f4f0db;border-radius:5px;padding:3px 5px;white-space:nowrap;direction:ltr}
+.book-foot{justify-content:space-between;gap:9px;margin-top:9px;border-top:1px solid var(--rule);padding-top:10px}
+.leaf-dots{display:flex;align-items:center;gap:7px;direction:ltr}.leaf-dots i{width:6px;height:6px;border-radius:50%;background:#cbceb6}.leaf-dots i.active{width:18px;border-radius:5px;background:#5a7a57}
+.discovery-note{font:.8rem/1.55 var(--font-round);color:#53664f;margin:0 0 8px}
+.stamp-list{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 12px;padding:0;list-style:none}
+.stamp-list li{display:flex;align-items:center;gap:6px;max-width:100%;border:1px solid #b4bea0;border-radius:7px 11px 8px 13px;padding:5px 10px 5px 5px;background:#eff0dc;font:700 .78rem/1.4 var(--font-round)}
+.stamp-list svg{width:24px;height:24px;padding:3px;color:#34513a;background:var(--tint,#cedfaa);border-radius:50%}
+#fieldBook [hidden]{display:none!important}.kit.hidden,#place.hidden,.onboard[hidden]{display:none}
+html[dir=rtl] .book-foot .paper-btn svg{transform:scaleX(-1)}
+@media (pointer:coarse){.guide-line kbd{display:none}}
+@media (max-width:365px){.book-paper{padding:13px 13px 12px 22px}.book-top h1{font-size:21px}.guide-line{min-height:52px}.guide-plate{width:43px}.kit{gap:4px}.place span{font-size:14px}}
+@media (max-height:510px){.book-art{display:none}.book-paper{padding-top:9px;padding-bottom:9px}.book-top h1{font-size:20px;margin:0}.book-paper h2{margin:3px 0;font-size:16px}.guide-line{min-height:40px;padding:3px 0}.guide-plate{height:33px}.guide-plate svg{height:31px}.book-foot{margin-top:4px;padding-top:4px}}
+@media (prefers-reduced-motion:reduce){.onboard,.kit button,.paper-btn{transition:none}}
 </style>
+</head><body>
 
 <div class="stage" id="stage">
-  <canvas id="c"></canvas>
+  <canvas id="c" aria-label="Munyu"></canvas>
+  <div class="onboard" id="onboard" hidden><svg aria-hidden="true" viewBox="0 0 46 38"><use href="#g-drag"/></svg><span></span></div>
 
-  <div class="place" id="place"><i id="placeDot"></i><span id="placeTxt">そうげん</span></div>
+  <div class="place" id="place"><i id="placeDot" aria-hidden="true"><svg viewBox="0 0 24 24"><use id="placeMark" href="#m-grass"/></svg></i><span id="placeTxt">そうげん</span></div>
 
-  <button class="snd" id="snd" type="button" aria-label="おと">
+  <div class="kit" id="kit">
+    <button id="bookOpen" type="button" aria-haspopup="dialog" aria-controls="fieldBook" aria-label="野帳"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.8c3.1-1 5.9-.5 8 1.2 2.1-1.7 4.9-2.2 8-1.2v14.3c-3.3-.9-5.8-.5-8 1.1-2.2-1.6-4.7-2-8-1.1zM12 6v14"/><path d="M6.5 12c0-2 1.5-3.1 3-3.4-.1 2-1.1 3.3-3 3.4Z" fill="#93b376"/></svg></button>
+    <button class="snd" id="snd" aria-pressed="true" type="button" aria-label="おと">
     <svg class="on" width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M4 7.6h2.6L10.4 4v12L6.6 12.4H4z" fill="currentColor" stroke="none"/>
       <path d="M13.2 7.4a3.6 3.6 0 0 1 0 5.2"/><path d="M15.6 5.2a6.8 6.8 0 0 1 0 9.6"/>
@@ -213,6 +266,7 @@ body{
     </svg>
   </button>
 
+  </div>
   <div class="over" id="over">
     <div class="msg">ちからつきた</div>
     <button class="restart" id="restart" type="button">はじめから</button>
@@ -221,6 +275,38 @@ body{
 
 </div>
 
+<svg xmlns="http://www.w3.org/2000/svg" id="kitSymbols" aria-hidden="true"><defs><symbol id="m-grass" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18q7-4 18-2M6 16l-1-5 4 3m3 1 1-8 2 5 4-3-2 6"/></g></symbol><symbol id="m-wet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10q3 3 6 0t6 0t7 0M3 15q3 3 6 0t6 0t5 0"/></g></symbol><symbol id="m-sand" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15q5-1 9-6 2 3 11 6M3 18q6-3 16-1"/><circle cx="17" cy="7" r="2"/></g></symbol><symbol id="m-rock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m2 18 7-10 4 5 3-7 6 12zM6 12l3 1 2-2m3 0 2 1 2-1"/></g></symbol><symbol id="m-snow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m2 19 7-10 3 4 4-9 6 15zm11-9 3 2 2-2"/></g></symbol><symbol id="g-drag" viewBox="0 0 46 38"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 27q-6-2-4-7t9-5q5 2 4 7t-9 5Z" fill="#a5d7b9"/><path d="M16 21q8-6 21-10m-8-2 9 1-5 7"/><path d="M7 30l-3 2" stroke-dasharray="2 3"/></g></symbol><symbol id="g-tap" viewBox="0 0 46 38"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M15 24q-5-2-4-7t8-5q7 0 8 7t-12 5Z" fill="#9dd8c2"/><path d="M29 10q8 7 3 15M34 6q10 8 5 22M8 12q-5 7-1 12"/><circle cx="17" cy="17" r="1" fill="currentColor"/></g></symbol><symbol id="g-hold" viewBox="0 0 46 38"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M7 29q1-8 10-9 12-2 17 7-4 4-13 4z" fill="#a9d9b2"/><path d="M21 4v11m-5-5 5 5 5-5m-17 6-3-3m27 3 3-3"/></g></symbol><symbol id="g-turn" viewBox="0 0 46 38"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 22q-2-6 3-10 6-5 12 0t2 12q-8 6-17-2Z" fill="#a7d8b8"/><path d="M8 9q9-9 22-2t6 19m-3-7 3 8 6-6"/></g></symbol><symbol id="g-shake" viewBox="0 0 46 38"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M14 28q-4-5-3-11t10-6 10 10q-1 9-17 7Z" fill="#aedbc2"/><path d="m5 11-2 5 3 4-2 6m33-14 2 4-2 4 2 5"/></g></symbol><symbol id="g-flower" viewBox="0 0 46 38"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 30q4 3 8 0t8 0 8 0 8 0 8 0M21 26v-9m0 7q-6 0-7-5 5 0 7 5"/><path d="M18 15q-8 0-6-5 1-3 6-1 0-7 4-7 4 1 3 7 6-4 8 0 2 5-5 7 1 5-3 6-3-1-3-5-3 4-6 2z" fill="#f7e4ae"/><circle cx="22" cy="12" r="2" fill="#c9964d"/></g></symbol></defs></svg>
+<dialog id="fieldBook" aria-labelledby="bookTitle">
+  <section class="book-paper">
+    <header class="book-top"><div><div class="imprint">MUNYU &nbsp; / &nbsp; FIELD NOTES</div><h1 id="bookTitle"></h1></div>
+      <button class="paper-btn" id="bookClose" type="button" autofocus><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    </header>
+    <div class="book-art" aria-hidden="true"><svg viewBox="0 0 352 85" preserveAspectRatio="xMidYMid slice">
+      <defs><linearGradient id="artSky" x2="0" y2="1"><stop stop-color="#cde3d8"/><stop offset="1" stop-color="#fbefd1"/></linearGradient><linearGradient id="artJelly" x2=".3" y2="1"><stop stop-color="#e4f5d8"/><stop offset=".55" stop-color="#a0d8bd"/><stop offset="1" stop-color="#68b39d"/></linearGradient></defs>
+      <path fill="url(#artSky)" d="M0 0h352v85H0z"/><circle cx="271" cy="22" r="14" fill="#faf0cb"/>
+      <path fill="#b5caa0" d="M0 37q23-12 48-9t49 2q27-10 56-3t58 7q37-11 67-9t74-1v61H0z"/>
+      <path fill="#a3bf8d" d="M0 46q47-17 93-6t76-2q54-8 97-2t86-6v55H0z"/>
+      <path fill="#a2d3c5" d="M0 50q75-11 159-5t193-5v45H0z"/>
+      <path fill="#cee0a8" d="M0 41q23 2 69 9 38 7 62 4 4 8-26 12Q77 73 82 85H0z"/>
+      <path fill="#dce8b4" d="M0 49q30-3 60 2t50 7q-30 7-41 12Q55 77 57 85H0z"/>
+      <g fill="none" stroke="#e4eee1" stroke-width="1.5" stroke-linecap="round"><path d="M140 54q15 2 29-1m19 10q13 2 22-1m45-12q9 1 16 0m13 21q11 1 21-1m-81 5 15-1"/></g>
+      <g stroke="#709560" stroke-width="1.2" fill="none"><path d="m7 69 2-6 2 5 4-3m55-6 2-5 1 4m-36 16 1-5 3 4"/></g>
+      <ellipse cx="74" cy="61" rx="20" ry="3.3" fill="#83a77b" opacity=".48"/>
+      <path d="M55 53q1-11 8-16 8-4 20 0 8 3 11 14 2 9-14 11-17 3-24-3z" fill="url(#artJelly)" stroke="#679f86" stroke-width="1.1"/>
+      <path d="M60 45q3-5 8-5" stroke="#f4f9de" stroke-width="3.3" fill="none" stroke-linecap="round"/>
+      <g fill="#3e6250"><ellipse cx="79" cy="45" rx="1.7" ry="2.4"/><ellipse cx="87" cy="46" rx="1.55" ry="2.1"/></g>
+      <path d="M101 53q4-3 7-8" stroke="#73945c" fill="none"/><g fill="#fff4db"><circle cx="109" cy="42" r="2.4"/><circle cx="112" cy="44" r="2.4"/><circle cx="109" cy="46" r="2.4"/><circle cx="106" cy="44" r="2.4"/></g><circle cx="109" cy="44" r="1.6" fill="#d8ad56"/>
+    </svg><span class="art-index" id="plateNo"></span></div>
+    <h2 id="leafTitle" aria-live="polite"></h2>
+    <div id="guideLines"></div>
+    <div id="discovery" hidden><p class="discovery-note" id="diaryNote"></p><ul class="stamp-list" id="stamps"></ul></div>
+    <footer class="book-foot">
+      <button class="paper-btn" id="prevLeaf" type="button"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m12 4-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <span class="leaf-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <button class="paper-btn" id="nextLeaf" type="button"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m8 4 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </footer>
+  </section>
+</dialog>
 <div class="credits" id="credits">
   <div class="roll" id="roll">
     <div class="title">むにゅ</div>
@@ -351,7 +437,7 @@ var AU = {
 function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
 
 AU.init = function () {
-  if (AU.ctx) { if (AU.ctx.state === 'suspended') AU.ctx.resume(); return; }
+  if (AU.ctx) { if (!suspended() && AU.ctx.state === 'suspended') AU.ctx.resume().catch(function(){}); return; }
   var Ctor = window.AudioContext || window.webkitAudioContext;
   if (!Ctor) return;
   try { AU.ctx = new Ctor(); } catch (e) { return; }
@@ -495,7 +581,7 @@ AU.schedule = function (i, t) {
 };
 
 AU.tick = function () {
-  if (!AU.ready || AU.ctx.state !== 'running') return;
+  if (!AU.ready || AU.ctx.state !== 'running' || suspended()) return;
   var look = AU.ctx.currentTime + 0.28;
   var guard = 0;
   while (AU.next < look && guard++ < 40) {
@@ -745,6 +831,7 @@ var IN = {
   pdx: 0, pdy: 0,
   tense: 0,
   visible: false,
+  pid: null, touch: false, keyCarry: false, carryAng: 0, originFlower: null,
   holding: null
 };
 
@@ -762,8 +849,10 @@ function localPt(e) {
 var stage = document.getElementById('stage');
 
 stage.addEventListener('pointerdown', function (e) {
-  touched();
-  if (GAME.state === 'clear') return;
+  if ((e.target.closest && e.target.closest('button')) || suspended() || IN.pid !== null || IN.keyCarry ||
+      (e.pointerType==='mouse' && e.button!==0) || e.isPrimary===false || GAME.state==='clear') return;
+  touched(); IN.pid=e.pointerId; IN.touch=e.pointerType==='touch';
+  try{stage.setPointerCapture(e.pointerId);}catch(_){} /* synthetic promo takes have no native pointer */
   if (GAME.state === 'credits') {
     var pc = localPt(e);
     IN.x = pc.x; IN.y = pc.y; IN.visible = true; IN.down = true;
@@ -771,7 +860,6 @@ stage.addEventListener('pointerdown', function (e) {
     return;
   }
   var p = localPt(e);
-  if (stage.setPointerCapture) stage.setPointerCapture(e.pointerId);
   IN.down = true; IN.visible = true;
   IN.ox = p.x; IN.oy = p.y; IN.x = p.x; IN.y = p.y;
   IN.dx = 0; IN.dy = 0; IN.mag = 0;
@@ -786,6 +874,7 @@ stage.addEventListener('pointerdown', function (e) {
 }, { passive: false });
 
 stage.addEventListener('pointermove', function (e) {
+  if (suspended() || (IN.pid!==null && e.pointerId!==IN.pid) || (IN.pid===null && (e.pointerType==='touch'||e.target.closest('button')))) return;
   var p = localPt(e);
   IN.visible = true;
   var mx = p.x - IN.x, my = p.y - IN.y;
@@ -804,6 +893,7 @@ stage.addEventListener('pointermove', function (e) {
 
   var step = Math.sqrt(mx * mx + my * my);
   IN.moved += step;
+  if (IN.moved > 20) hideNudge(true);
 
   /* --- shake detection: count direction reversals --- */
   if (step > 1.6) {
@@ -838,49 +928,88 @@ stage.addEventListener('pointermove', function (e) {
   e.preventDefault();
 }, { passive: false });
 
-function release(e) {
-  if (!IN.down) return;
-  var held = performance.now() - IN.downT;
-  IN.down = false;
-  if (GAME.state !== 'play') {
-    IN.dx = IN.dy = 0; IN.mag = 0; IN.spinAcc = 0; IN.flips = 0;
-    if (e) e.preventDefault();
-    return;
-  }
+/* A cancelled OS gesture is not a tap, a spring or a planting. */
+function cancelInput(){
+  var id=IN.pid;IN.pid=null;IN.down=false;IN.visible=false;
   if (IN.holding) {
-    var put = IN.holding;
-    put.held = false;
-    if (nearWater(put.x, put.y)) {
-      put.gen = 0; put.mine = true;
-      put.plant = SPLIT;
-      wrings.push({ x: put.x, y: put.y, r: 8, life: 1 });
-      AU.sfx('plant');
-    } else {
-      AU.sfx('drop');
-    }
-    IN.holding = null;
+    var fl=IN.holding, origin=IN.originFlower;
+    fl.held=false;
+    // Undo a slip of the finger (and restore a blossom's rooting timer).
+    // If a player has carried it across the map, leave it where they got to:
+    // cancelling must neither plant it nor teleport it back across the world.
+    if (origin && Math.hypot(relX(fl.x,origin.x),relY(fl.y,origin.y))<=48)
+      Object.assign(fl,origin);
   }
-  else if (held < 240 && IN.moved < 12) { player.pulse(1); AU.sfx('pulse'); }
-  else if (IN.tense > 0.35) player.release(IN.tense);
-  IN.dx = IN.dy = 0; IN.mag = 0; IN.spinAcc = 0; IN.flips = 0;
-  if (e) e.preventDefault();
+  IN.holding=null;IN.originFlower=null;IN.keyCarry=false;IN.dx=IN.dy=IN.mag=IN.flips=IN.spinAcc=IN.tense=0;
+  KEYS=Object.create(null);
+  if(id!==null&&stage.hasPointerCapture&&stage.hasPointerCapture(id))stage.releasePointerCapture(id);
 }
-stage.addEventListener('pointerup', release, { passive: false });
-stage.addEventListener('pointercancel', release, { passive: false });
+function positionFlower(){
+  if(!IN.holding)return;
+  if(IN.keyCarry){
+    var d=player.r0*player.area+44;
+    IN.holding.x=wrapX(player.x+Math.cos(IN.carryAng)*d);
+    IN.holding.y=wrapY(player.y+Math.sin(IN.carryAng)*d);
+  }else{
+    IN.holding.x=wrapX(IN.x-W/2+cam.x);
+    // The preview and the actual landing point agree, above the thumb.
+    IN.holding.y=wrapY(IN.y-H/2+cam.y-(IN.touch?Math.min(42,IN.moved*.7):0));
+  }
+}
+function dropFlower(){
+  if(!IN.holding)return;
+  positionFlower();
+  var fl=IN.holding;fl.held=false;
+  if(nearWater(fl.x,fl.y)){fl.gen=0;fl.mine=true;fl.plant=SPLIT;
+    wrings.push({x:fl.x,y:fl.y,r:8,life:1});AU.sfx('plant');
+  }else AU.sfx('drop');
+  IN.holding=null;IN.originFlower=null;IN.keyCarry=false;growthHint=null;
+}
+function release(e) {
+  if(!IN.down || IN.pid!==e.pointerId)return;
+  var held=performance.now()-IN.downT, p=localPt(e);
+  IN.x=p.x;IN.y=p.y;IN.pid=null;IN.down=false;
+  if(GAME.state==='play'&&!suspended()){
+    if(IN.holding)dropFlower();
+    else if(held<240 && IN.moved<12){player.pulse(1);AU.sfx('pulse');}
+    else if(IN.tense>.35)player.release(IN.tense);
+  }
+  IN.dx=IN.dy=IN.mag=IN.spinAcc=IN.flips=IN.tense=0;
+  if(IN.touch)IN.visible=false;
+  e.preventDefault();
+}
+stage.addEventListener('pointerup',release,{passive:false});
+stage.addEventListener('pointercancel',function(e){if(IN.pid===e.pointerId)cancelInput();});
+stage.addEventListener('lostpointercapture',function(e){if(IN.pid===e.pointerId)cancelInput();});
 stage.addEventListener('pointerleave', function () { IN.visible = IN.down; });
 stage.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
 /* keyboard, for desktop and for anyone who cannot drag */
-window.addEventListener('keydown', function (e) {
-  KEYS[e.key.toLowerCase()] = true;
-  if (e.key === ' ') {
-    touched();
-    if (GAME.state === 'play') { player.pulse(1); AU.sfx('pulse'); }
-    e.preventDefault();
+window.addEventListener('keydown',function(e){
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  var k=e.key.toLowerCase();
+  if(book.open){
+    if(k==='arrowleft'||k==='arrowright'){turnLeaf((k==='arrowright'?1:-1)*(LANG==='ar'?-1:1));e.preventDefault();}
+    return; // leave Space/Enter/Escape/Tab to the dialog and its buttons
   }
-  if (e.key.indexOf('Arrow') === 0) { touched(); e.preventDefault(); }
+  if(k==='?'&&!e.repeat){showBook();e.preventDefault();return;}
+  if(e.target.closest && e.target.closest('button') && (k===' '||k==='enter'))return;
+  if(suspended()||GAME.state!=='play')return;
+  if(['arrowleft','arrowright','arrowup','arrowdown','w','a','s','d','q','e','x','shift',' ','f'].indexOf(k)<0)return;
+  KEYS[k]=true;e.preventDefault();if(e.repeat)return;touched();
+  if(k===' '){player.pulse(1);AU.sfx('pulse');}
+  else if(k==='f'&&IN.pid===null){
+    if(IN.keyCarry)dropFlower();
+    else{IN.holding=grabFlower(player.x,player.y,player.r0*player.area+65);
+      if(IN.holding){IN.keyCarry=true;IN.carryAng=Math.atan2(relY(IN.holding.y,player.y),relX(IN.holding.x,player.x));positionFlower();AU.sfx('pick');}
+    }
+  }
+  if(/^(arrow|[wasd]$)/.test(k))hideNudge(true);
 });
-window.addEventListener('keyup', function (e) { KEYS[e.key.toLowerCase()] = false; });
+window.addEventListener('keyup',function(e){
+  var k=e.key.toLowerCase(),wasDown=KEYS[k];KEYS[k]=false;
+  if(k==='shift'&&wasDown&&GAME.state==='play'&&!suspended()&&IN.tense>.35){player.release(IN.tense);IN.tense=0;}
+});
 
 /* the sound switch */
 var sndBtn = document.getElementById('snd');
@@ -889,7 +1018,7 @@ sndBtn.addEventListener('click', function (e) {
   e.stopPropagation();
   AU.init();
   AU.setMuted(!AU.muted);
-  sndBtn.classList.toggle('muted', AU.muted);
+  savePref('muted',AU.muted?'1':'0');syncSound();
 });
 
 function readSteer(dt) {
@@ -908,7 +1037,7 @@ function readSteer(dt) {
   /* A drag that started on a blossom carries the blossom. You follow
      it at arm's length - hold the blossom out to one side and you walk
      that way, so it can be led right across the world. */
-  if (IN.holding) {
+  if (IN.holding && !IN.keyCarry) {
     IN.spinAcc = 0; IN.flips = 0;
     var hx = relX(IN.holding.x, player.x), hy = relY(IN.holding.y, player.y);
     var hd = Math.sqrt(hx * hx + hy * hy);
@@ -919,7 +1048,7 @@ function readSteer(dt) {
   if (kx || ky) {
     var kl = Math.sqrt(kx * kx + ky * ky);
     dx = kx / kl * MAXDRAG; dy = ky / kl * MAXDRAG; mag = 1;
-    touched();
+    if(IN.keyCarry)IN.carryAng=Math.atan2(ky,kx);
   }
 
   /* hold to contract */
@@ -1680,16 +1809,19 @@ function sowFlower(sprout) {
 for (var fq = 0; fq < FLOWER_SEED; fq++) sowFlower(false);
 
 /* pinch the one under the finger, if there is one */
-function grabFlower(wx, wy) {
+function grabFlower(wx, wy, keyReach) {
   var best = null, bd = 1e9;
   for (var i = 0; i < flowers.length; i++) {
     var fl = flowers[i];
     if (fl.grow < 0.8 || fl.held) continue;
     var dx = relX(fl.x, wx), dy = relY(fl.y, wy), d2 = dx * dx + dy * dy;
-    var reach = Math.max(34, fl.r * 3.4);
+    var reach = keyReach || Math.max(34, fl.r * 3.4);
     if (d2 < reach * reach && d2 < bd) { bd = d2; best = fl; }
   }
-  if (best) { best.held = true; best.plant = 0; best.gen = 0; }
+  if (best) {
+    IN.originFlower={x:best.x,y:best.y,plant:best.plant,gen:best.gen,mine:best.mine};
+    best.held=true;best.plant=0;best.gen=0;growthHint=null;
+  }
   return best;
 }
 
@@ -2288,7 +2420,8 @@ Amoeba.prototype.hear = function () {
   this.eye.blink = 1;
   if (this.mood === 'playful' && Math.random() < 0.7) {
     var self = this;
-    setTimeout(function () { self.pulse(0.75); }, 190 + Math.random() * 340);
+    if(!self.answers)self.answers=[];
+    self.answers.push(.19+Math.random()*.34); /* simulation time, including book pauses */
   } else if (this.mood === 'shy') {
     this.steer.quiver = 0.7;
   }
@@ -2614,6 +2747,7 @@ function endGame() {
   if (GAME.state === 'clear' || GAME.state === 'credits') return;
   overEl.classList.remove('show');
   GAME.state = 'clear'; GAME.t = 0;
+  bookOpen.hidden=true;bookOpen.style.display='none';nudge.hidden=true;
   AU.sfx('clear');
 
   /* the one that was sleeping has its colour back */
@@ -2632,6 +2766,14 @@ function endGame() {
    ================================================================== */
 function stepAmbient(dt, t) {
   var i, j;
+  for (i=0; i<cells.length; i++) {
+    var caller=cells[i];
+    if (!caller.answers) continue;
+    for (j=caller.answers.length-1; j>=0; j--) {
+      caller.answers[j]-=dt;
+      if(caller.answers[j]<=0){caller.answers.splice(j,1);caller.pulse(.75);}
+    }
+  }
   for (i = rings.length - 1; i >= 0; i--) {
     var r = rings[i];
     r.r += 260 * dt;
@@ -2939,6 +3081,19 @@ function drawFlower(fl, t, lifted) {
   ctx.fillStyle = fl.core;
   ctx.beginPath(); ctx.arc(cxp, cyp, r * 0.33, 0, TAU); ctx.fill();
 
+  if(lifted && fl===IN.holding){
+    // A dry landing gets an open dotted circle; a viable bed gets leaves.
+    if(!growthHint||growthHint.x!==fl.x||growthHint.y!==fl.y)
+      growthHint={x:fl.x,y:fl.y,wet:nearWater(fl.x,fl.y)};
+    var wet=growthHint.wet;
+    ctx.save();ctx.translate(fl.x,fl.y);ctx.lineWidth=2;
+    ctx.strokeStyle=wet?'#397764':'#6f7257';ctx.fillStyle=wet?'rgba(222,249,218,.68)':'rgba(254,244,218,.58)';
+    ctx.beginPath();ctx.ellipse(0,4,18,7,0,0,TAU);ctx.fill();
+    if(!wet)ctx.setLineDash([3,4]);ctx.stroke();ctx.setLineDash([]);
+    if(wet){ctx.translate(17,-23);ctx.fillStyle='#eff6d8';ctx.beginPath();ctx.arc(0,0,9,0,TAU);ctx.fill();ctx.strokeStyle='#467858';ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.moveTo(0,5);ctx.quadraticCurveTo(0,0,4,-4);ctx.quadraticCurveTo(0,-5,-1,0);ctx.quadraticCurveTo(-3,-4,-6,-3);ctx.quadraticCurveTo(-5,1,-1,2);ctx.stroke();}
+    ctx.restore();
+  }
   if (fl.plant > 0) {
     var pk = 1 - fl.plant / SPLIT;
     var rr = r * 1.7 + 4;
@@ -2949,6 +3104,8 @@ function drawFlower(fl, t, lifted) {
     ctx.beginPath();
     ctx.arc(cxp, cyp, rr, -Math.PI / 2, -Math.PI / 2 + TAU * pk);
     ctx.stroke();
+    if(fl.mine){ctx.fillStyle='#54815b';for(var pet=0;pet<3;pet++){if(pk<(pet+1)/4)continue;var petA=-Math.PI/2+(pet+1)*Math.PI/2;
+      ctx.beginPath();ctx.ellipse(cxp+Math.cos(petA)*rr,cyp+Math.sin(petA)*rr,3.4,1.7,petA+.5,0,TAU);ctx.fill();}}
   }
   ctx.restore();
 }
@@ -3275,7 +3432,7 @@ function drawLids(k) {
 }
 
 function drawPointer() {
-  if (!IN.visible) return;
+  if (!IN.visible || IN.keyCarry) return;
   if (GAME.state === 'clear') return;
   ctx.save();
 
@@ -3316,6 +3473,14 @@ function drawPointer() {
     return;
   }
 
+  if (IN.down && IN.holding) {
+    // The landing ellipse belongs to the blossom. Tether it gently to the
+    // actual finger, instead of painting the walking stick across the flower.
+    var bx=W/2+relX(IN.holding.x,cam.x), by=H/2+relY(IN.holding.y,cam.y);
+    ctx.setLineDash([2,4]);ctx.strokeStyle='#557765';ctx.globalAlpha=.72;ctx.lineWidth=1.4;
+    ctx.beginPath();ctx.moveTo(bx,by+12);ctx.lineTo(IN.x,IN.y-3);ctx.stroke();
+    ctx.restore();return;
+  }
   if (IN.down) {
     var dx = IN.x - IN.ox, dy = IN.y - IN.oy;
     var d = Math.sqrt(dx * dx + dy * dy);
@@ -3323,7 +3488,12 @@ function drawPointer() {
     ctx.globalAlpha = 0.75;
     ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(IN.ox, IN.oy, 22, 0, TAU); ctx.stroke();
-    if (d > 3) {
+    if (IN.tense>.04) {
+      ctx.globalAlpha=.86;ctx.strokeStyle='#4e7b65';ctx.lineWidth=3;ctx.lineCap='round';
+      ctx.beginPath();ctx.arc(IN.ox,IN.oy,24,-Math.PI/2,-Math.PI/2+TAU*IN.tense);ctx.stroke();
+      ctx.strokeStyle=C.cursor;
+    }
+    if (d > 22) {
       ctx.globalAlpha = 0.4;
       ctx.beginPath();
       ctx.moveTo(IN.ox + dx / d * 22, IN.oy + dy / d * 22);
@@ -3355,13 +3525,85 @@ var placeDot = document.getElementById('placeDot');
 var lastPlace = '';
 function updateHud() {
   if (GAME.state === 'clear' || GAME.state === 'credits') return;
+  if(GAME.state==='play'){var here=placeAt(player.x,player.y);notePlace(here[0]);placeColors[here[0]]=here[1];}
   var pl = placeAt(cam.x, cam.y);
   if (pl[0] !== lastPlace) {
     lastPlace = pl[0];
     placeTxt.textContent = T[pl[0]] || pl[0];
     placeDot.style.background = pl[1];
+    $id('placeMark').setAttribute('href','#m-'+symbolFor(pl[0]));
   }
 }
+
+/* The book is optional. Only places met on foot and the sound preference
+   are kept on this device. A walk itself is never stored or resumed. */
+var FIELD_TEXT = {
+ja:'むにゅの野帳|からだで あそぶ|くるりと、水辺へ|散歩のしるし|自分で歩いた場所にだけ、しるしがつくよ。|ひっぱって　歩いてみよう|とじて散歩にもどる|前のページ|次のページ|ひく~押したまま、行きたい方へ。|よぶ~ひと押しで、まあるい波紋。|ためる~じっと長押し。はなすと、ぷるん。|まわる~指で輪を描いて、くるり。|ふるえる~左右にこきざみに、ぷるぷる。|花を運ぶ~花をつまんで水辺へ。芽の印が出たら、はなそう。',
+en:'Field notes|Body language|Circles & blossoms|Places on your walk|Only the places you find yourself leave a mark here.|Drag to wander|Close and return to your walk|Previous page|Next page|Wander~Press and drag in the direction you want to go.|Call~Tap once to send out a ripple.|Spring~Hold still, then release to bounce.|Twirl~Draw a circle with your finger.|Wiggle~Trace quick little zigzags.|Carry a blossom~Drag a flower to water. Let go when the sprout appears.',
+zhS:'姆纽的手记|身体的语言|转圈与花朵|散步印记|只有亲自走过的地方才会留下印记。|拖动，去散步吧|合上，继续散步|上一页|下一页|漫步~按住并向想去的方向拖动。|呼唤~轻点一下，发出涟漪。|蓄力~按住不动，松开后弹起。|转圈~用手指画一个圆。|摇晃~快速来回滑动。|搬运花朵~把花拖到水边，看到嫩芽标记后松手。',
+zhT:'姆紐的手記|身體的語言|轉圈與花朵|散步印記|只有親自走過的地方才會留下印記。|拖曳，去散步吧|闔上，繼續散步|上一頁|下一頁|漫步~按住並往想去的方向拖曳。|呼喚~輕點一下，發出漣漪。|蓄力~按住不動，鬆開後彈起。|轉圈~用手指畫一個圓。|搖晃~快速來回滑動。|搬運花朵~把花拖到水邊，看到嫩芽標記後鬆手。',
+ko:'무뉴의 수첩|몸으로 놀기|빙글빙글, 물가로|산책 도장|직접 걸어 본 장소에만 도장이 찍혀요.|드래그해서 걸어 봐요|덮고 산책하기|이전 쪽|다음 쪽|걷기~가고 싶은 쪽으로 누른 채 끌어요.|부르기~톡 누르면 물결이 퍼져요.|튕기기~꾹 누르고 있다가 놓아요.|돌기~손가락으로 원을 그려요.|흔들기~짧게 좌우로 흔들어요.|꽃 옮기기~꽃을 물가로 끌고 가서 새싹 표시가 보일 때 놓아요.',
+es:'Cuaderno de campo|El cuerpo habla|Giros y flores|Huellas del paseo|Solo dejan huella los lugares que visitas.|Arrastra para pasear|Cerrar y volver|Página anterior|Página siguiente|Pasear~Pulsa y arrastra en la dirección deseada.|Llamar~Toca para lanzar una onda.|Rebotar~Mantén sin mover y suelta.|Girar~Dibuja un círculo.|Temblar~Haz pequeños zigzags rápidos.|Llevar una flor~Acércala al agua y suéltala cuando aparezca el brote.',
+pt:'Caderno de campo|Brincar com o corpo|Voltas e flores|Marcas do passeio|Só os lugares que visitar deixam uma marca.|Arraste para passear|Fechar e voltar|Página anterior|Próxima página|Passear~Pressione e arraste na direção desejada.|Chamar~Toque para soltar uma onda.|Saltar~Segure sem mover e solte.|Rodar~Desenhe um círculo.|Tremer~Faça pequenos ziguezagues rápidos.|Levar uma flor~Arraste-a até à água e solte quando aparecer o broto.',
+fr:'Carnet de terrain|Le langage du corps|Rondes et fleurs|Traces de balade|Seuls les lieux visités laissent une trace.|Glissez pour vous promener|Fermer et revenir|Page précédente|Page suivante|Se promener~Appuyez et glissez dans la direction voulue.|Appeler~Touchez pour émettre une onde.|Rebondir~Maintenez sans bouger, puis relâchez.|Tournoyer~Tracez un cercle du doigt.|Frémir~Faites de petits zigzags rapides.|Porter une fleur~Glissez-la près de l’eau et relâchez quand la pousse apparaît.',
+de:'Feldnotizen|Körpersprache|Kreise und Blüten|Spuren des Weges|Nur selbst besuchte Orte hinterlassen eine Spur.|Zum Wandern ziehen|Schließen und zurück|Vorige Seite|Nächste Seite|Wandern~Gedrückt halten und in die gewünschte Richtung ziehen.|Rufen~Antippen, um eine Welle zu senden.|Federn~Still halten und dann loslassen.|Drehen~Mit dem Finger einen Kreis zeichnen.|Zittern~Kleine schnelle Zickzacklinien ziehen.|Blüte tragen~Ans Wasser ziehen und loslassen, wenn der Keim erscheint.',
+it:'Taccuino di campo|Il corpo parla|Giri e fiori|Tracce del cammino|Solo i luoghi che visiti lasciano una traccia.|Trascina per camminare|Chiudi e torna|Pagina precedente|Pagina seguente|Cammina~Premi e trascina nella direzione desiderata.|Chiama~Tocca per inviare un’onda.|Rimbalza~Tieni premuto senza muoverti, poi rilascia.|Gira~Disegna un cerchio con il dito.|Trema~Traccia piccoli zigzag veloci.|Porta un fiore~Trascinalo vicino all’acqua e rilascia quando appare il germoglio.',
+ru:'Полевой блокнот|Язык тела|Круги и цветы|Следы прогулки|Здесь остаются только места, где ты побывал.|Потяни, чтобы идти|Закрыть и вернуться|Назад|Далее|Идти~Нажми и тяни в нужную сторону.|Позвать~Коснись, чтобы пустить волну.|Пружинить~Зажми неподвижно, затем отпусти.|Кружиться~Нарисуй пальцем круг.|Дрожать~Быстро води из стороны в сторону.|Перенести цветок~Тяни к воде. Отпусти, когда появится росток.',
+nl:'Veldboekje|Lichaamstaal|Kringen en bloemen|Sporen van je tocht|Alleen plekken die je bezoekt laten een spoor achter.|Sleep om te wandelen|Sluiten en terug|Vorige pagina|Volgende pagina|Wandelen~Druk en sleep in de gewenste richting.|Roepen~Tik om een golfje te sturen.|Veren~Houd stil ingedrukt en laat los.|Draaien~Teken een cirkel met je vinger.|Trillen~Maak kleine snelle zigzagjes.|Bloem dragen~Sleep naar het water en laat los als het kiempje verschijnt.',
+pl:'Notatnik polowy|Mowa ciała|Kręgi i kwiaty|Ślady spaceru|Tylko odwiedzone miejsca zostawiają tu ślad.|Przeciągnij, aby iść|Zamknij i wróć|Poprzednia strona|Następna strona|Spacer~Przytrzymaj i przeciągnij w wybranym kierunku.|Wołanie~Dotknij, aby wysłać falę.|Sprężynka~Przytrzymaj bez ruchu, a potem puść.|Obrót~Narysuj palcem koło.|Drżenie~Wykonuj szybkie zygzaki.|Przenoszenie kwiatu~Przeciągnij nad wodę i puść, gdy pojawi się kiełek.',
+tr:'Saha defteri|Beden dili|Daireler ve çiçekler|Gezinin izleri|Yalnızca gezdiğin yerler burada iz bırakır.|Gezmek için sürükle|Kapat ve geri dön|Önceki sayfa|Sonraki sayfa|Gez~Basılı tut ve gitmek istediğin yöne sürükle.|Çağır~Bir dalga göndermek için dokun.|Yaylan~Kıpırdamadan basılı tut ve bırak.|Dön~Parmağınla bir daire çiz.|Titre~Hızla küçük zikzaklar çiz.|Çiçek taşı~Suya doğru sürükle, filiz işareti çıkınca bırak.',
+ar:'دفتر الحقل|لغة الجسد|دوائر وأزهار|آثار النزهة|لا تترك أثراً هنا إلا الأماكن التي تزورها.|اسحب للتجول|أغلق وعد إلى النزهة|الصفحة السابقة|الصفحة التالية|تجول~اضغط واسحب في الاتجاه الذي تريده.|نادِ~انقر لإرسال تموج.|ارتدّ~اضغط دون حركة ثم اترك.|استدر~ارسم دائرة بإصبعك.|اهتز~ارسم خطوطاً قصيرة متعرجة بسرعة.|احمل زهرة~اسحبها قرب الماء واتركها حين تظهر علامة البرعم.',
+hi:'मैदानी डायरी|शरीर की भाषा|चक्कर और फूल|सैर के निशान|सिर्फ़ देखी हुई जगहें यहाँ निशान छोड़ती हैं।|चलने के लिए खींचें|बंद करें और लौटें|पिछला पन्ना|अगला पन्ना|चलें~दबाकर मनचाही दिशा में खींचें।|पुकारें~लहर भेजने के लिए छुएँ।|उछलें~बिना हिलाए दबाकर रखें, फिर छोड़ें।|घूमें~उँगली से गोला बनाएँ।|थरथराएँ~तेज़ी से छोटे टेढ़े-मेढ़े निशान बनाएँ।|फूल ले जाएँ~पानी की ओर खींचें और अंकुर दिखने पर छोड़ें।',
+id:'Catatan lapangan|Bahasa tubuh|Putaran dan bunga|Jejak jalan-jalan|Hanya tempat yang kamu kunjungi yang meninggalkan jejak.|Seret untuk berjalan|Tutup dan kembali|Halaman sebelumnya|Halaman berikutnya|Berjalan~Tekan dan seret ke arah tujuan.|Memanggil~Ketuk untuk mengirim riak.|Memantul~Tahan tanpa bergerak lalu lepaskan.|Berputar~Gambar lingkaran dengan jari.|Bergetar~Buat zig-zag kecil dengan cepat.|Bawa bunga~Seret ke dekat air. Lepaskan saat tanda tunas muncul.',
+vi:'Sổ tay đồng nội|Ngôn ngữ cơ thể|Vòng tròn và hoa|Dấu chân dạo bước|Chỉ những nơi bạn đến mới để lại dấu ở đây.|Kéo để đi dạo|Đóng và quay lại|Trang trước|Trang sau|Đi dạo~Nhấn giữ và kéo theo hướng muốn đi.|Gọi~Chạm để tạo một gợn sóng.|Nảy lên~Nhấn giữ yên rồi thả ra.|Xoay~Vẽ một vòng tròn bằng ngón tay.|Rung~Vẽ những đường ngoằn ngoèo nhỏ thật nhanh.|Mang hoa~Kéo hoa đến gần nước rồi thả khi thấy dấu mầm cây.',
+th:'สมุดภาคสนาม|ภาษากาย|วงกลมและดอกไม้|รอยเดินเล่น|เฉพาะสถานที่ที่เคยไปจะทิ้งรอยไว้ที่นี่|ลากเพื่อเดินเล่น|ปิดแล้วกลับไปเดินเล่น|หน้าก่อน|หน้าถัดไป|เดินเล่น~กดแล้วลากไปทางที่อยากไป|เรียก~แตะเพื่อส่งระลอกคลื่น|เด้ง~กดค้างนิ่ง ๆ แล้วปล่อย|หมุน~ใช้นิ้ววาดวงกลม|สั่น~ลากซิกแซ็กสั้น ๆ เร็ว ๆ|ถือดอกไม้~ลากไปใกล้น้ำ แล้วปล่อยเมื่อเห็นรูปต้นอ่อน'
+};
+var words=(FIELD_TEXT[LANG]||FIELD_TEXT.en).split('|');
+var $id=function(id){return document.getElementById(id);};
+var book=$id('fieldBook'),bookOpen=$id('bookOpen'),nudge=$id('onboard'),leaf=0,bookSeen=false;
+var knownPlaces=T_KEYS.slice(0,13),seenPlaces=[],placeColors={},growthHint=null;
+var gestureIds=['drag','tap','hold','turn','shake','flower'];
+var shortKeys=['↑ ↓ ← →','Space','Shift','Q / E','X','F'];
+function readPref(k){try{return localStorage.getItem('munyu.field.v1.'+k);}catch(_){return null;}}
+function savePref(k,v){try{localStorage.setItem('munyu.field.v1.'+k,v);}catch(_){}}
+try{var remembered=JSON.parse(readPref('places')||'[]');if(Array.isArray(remembered))remembered.forEach(function(k){if(knownPlaces.includes(k)&&!seenPlaces.includes(k))seenPlaces.push(k);});}catch(_){}
+function notePlace(k){if(knownPlaces.indexOf(k)<0||seenPlaces.indexOf(k)>=0)return;seenPlaces.push(k);savePref('places',JSON.stringify(seenPlaces));}
+function symbolFor(k){return /snow|peak|summit/.test(k)?'snow':/foot|rock/.test(k)?'rock':/shore|bank|dune|beach|sand/.test(k)?'sand':/sea|river|lake|deep/.test(k)?'wet':'grass';}
+function icon(id,view){var ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),use=document.createElementNS(ns,'use');svg.setAttribute('viewBox',view);svg.setAttribute('aria-hidden','true');use.setAttribute('href','#'+id);svg.appendChild(use);return svg;}
+function renderLeaf(){
+  $id('leafTitle').textContent=words[1+leaf];$id('plateNo').textContent='№ 0'+(leaf+1);
+  $id('prevLeaf').disabled=leaf===0;$id('nextLeaf').disabled=leaf===2;
+  // Keep keyboard focus on the paper when a just-used arrow reaches an end.
+  if(document.activeElement===document.body&&book.open)$id('bookClose').focus({preventScroll:true});
+  Array.from(book.querySelectorAll('.leaf-dots i')).forEach(function(el,i){el.classList.toggle('active',i===leaf);});
+  var list=$id('guideLines'); list.replaceChildren(); list.hidden=leaf===2;$id('discovery').hidden=leaf!==2;
+  if(leaf<2){for(var i=leaf*3;i<leaf*3+3;i++){var row=document.createElement('div'),tile=document.createElement('span'),copy=document.createElement('div'),verb=document.createElement('b'),hint=document.createElement('small'),key=document.createElement('kbd');
+    var pair=words[9+i].split('~');row.className='guide-line';tile.className='guide-plate';copy.className='guide-copy';
+    tile.appendChild(icon('g-'+gestureIds[i],'0 0 46 38'));verb.textContent=pair[0];hint.textContent=pair[1];key.textContent=shortKeys[i];copy.append(verb,hint);row.append(tile,copy,key);list.appendChild(row);}
+  }else{var stamps=$id('stamps');stamps.replaceChildren();seenPlaces.forEach(function(k){var tag=document.createElement('li');tag.style.setProperty('--tint',placeColors[k]||({wet:'#abd9d3',rock:'#d0cebf',snow:'#dce5e6',sand:'#e9d4a6',grass:'#c2d79b'})[symbolFor(k)]);tag.append(icon('m-'+symbolFor(k),'0 0 24 24'),document.createTextNode(T[k]));stamps.appendChild(tag);});}
+}
+function hideNudge(done){nudge.classList.add('away');if(done&&!bookSeen){bookSeen=true;savePref('moved','1');}}
+function turnLeaf(n){leaf=clamp(leaf+n,0,2);renderLeaf();book.scrollTop=0;}
+function showBook(){if(book.open||GAME.state==='clear'||GAME.state==='credits')return;cancelInput();book.showModal();renderLeaf();clockGate();}
+function closeBook(){if(book.open)book.close();}
+function suspended(){return document.hidden||book.open;}
+function clockGate(){last=performance.now();acc=0;if(!AU.ctx)return;
+  var c=AU.ctx;AU.next=c.currentTime+.1;
+  if(suspended()){if(c.state==='running')c.suspend().catch(function(){});}
+  else if(c.state==='suspended')c.resume().catch(function(){});
+}
+bookOpen.setAttribute('aria-label',words[0]);bookOpen.title=words[0];$id('bookTitle').textContent=words[0];
+$id('bookClose').setAttribute('aria-label',words[6]);$id('prevLeaf').setAttribute('aria-label',words[7]);$id('nextLeaf').setAttribute('aria-label',words[8]);
+$id('diaryNote').textContent=words[4];nudge.querySelector('span').textContent=words[5];
+bookOpen.addEventListener('click',showBook);$id('bookClose').addEventListener('click',closeBook);
+$id('prevLeaf').addEventListener('click',function(){turnLeaf(-1);});$id('nextLeaf').addEventListener('click',function(){turnLeaf(1);});
+book.addEventListener('click',function(e){if(e.target!==book)return;var r=book.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeBook();});
+book.addEventListener('close',clockGate); // native dialog restores its opener without stealing later focus
+document.addEventListener('visibilitychange',function(){if(document.hidden)cancelInput();clockGate();});
+window.addEventListener('blur',cancelInput);
+bookSeen=readPref('moved')==='1';if(!bookSeen){nudge.hidden=false;setTimeout(function(){hideNudge(false);},9000);}
+function syncSound(){sndBtn.classList.toggle('muted',AU.muted);sndBtn.setAttribute('aria-pressed',String(!AU.muted));sndBtn.title=T.sound;}
+AU.setMuted(readPref('muted')==='1');syncSound();
 
 var overEl = document.getElementById('over');
 document.getElementById('restart').addEventListener('click', function () {
@@ -3372,14 +3614,14 @@ document.getElementById('restart').addEventListener('pointerdown', function (e) 
 });
 
 function playerLost() {
-  GAME.state = 'dead';
+  GAME.state = 'dead';nudge.hidden=true;
   /* whatever you were carrying falls where you fell */
   if (IN.holding) {
     IN.holding.held = false;
     if (nearWater(IN.holding.x, IN.holding.y)) {
       IN.holding.gen = 0; IN.holding.mine = true; IN.holding.plant = SPLIT;
     }
-    IN.holding = null;
+    IN.holding = null;IN.keyCarry=false;IN.originFlower=null;
   }
   camFree.x = player.x; camFree.y = player.y;
   overEl.classList.add('show');
@@ -3711,6 +3953,7 @@ var acc = 0, last = performance.now(), clock = 0, hudTick = 0, crawlN = 0;
 function frame(now) {
   /* a page laid out late can start with no size at all */
   if (!W || !H) resize();
+  if(suspended()){last=now;acc=0;requestAnimationFrame(frame);return;}
   var raw = (now - last) / 1000;
   last = now;
   if (raw > 0.25) raw = 0.25;
@@ -3753,10 +3996,7 @@ function frame(now) {
   var steps = 0, i;
   while (acc >= STEP && steps < 4) {
     acc -= STEP; steps++; clock += STEP;
-    if (IN.holding) {
-      IN.holding.x = wrapX(IN.x - W / 2 + cam.x);
-      IN.holding.y = wrapY(IN.y - H / 2 + cam.y);
-    }
+    positionFlower();
     player.step(STEP, clock, readSteer(STEP));
     for (i = 1; i < cells.length; i++) cells[i].step(STEP, clock, cells[i].think(STEP));
     collide(STEP);
@@ -3789,10 +4029,7 @@ function frame(now) {
     if (GAME.state === 'play' && !player.gone && player.speed > 42) AU.sfx('step');
   }
 
-  if (IN.holding) {
-    IN.holding.x = wrapX(IN.x - W / 2 + cam.x);
-    IN.holding.y = wrapY(IN.y - H / 2 + cam.y);
-  }
+  positionFlower();
 
   drawGround();
   ctx.save();
@@ -3847,3 +4084,4 @@ requestAnimationFrame(frame);
 
 })();
 </script>
+</body></html>
